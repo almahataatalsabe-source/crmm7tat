@@ -744,7 +744,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-gray-900">لوحة الإدارة، إدارة اليوزرات وسجل الحركات</h3>
-            <p class="text-xs text-gray-500">إنشاء يوزرات الموظفين (رجال / سيدات) وتقسيم الأرقام بالتساوي تلقائياً</p>
+            <p class="text-xs text-gray-500">إدارة اليوزرات وتعديل أسمائهم وتحديد حصص العملاء</p>
           </div>
         </div>
         
@@ -763,13 +763,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h4 class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
               <span>👥</span>
-              <span>إضافة وإدارة يوزرات الموظفين (توزيع الأرقام بالتساوي تلقائياً):</span>
+              <span>إدارة الموظفين وحصص العملاء:</span>
             </h4>
-            <span class="text-[11px] text-emerald-700 font-semibold">عند إضافة أو حذف أي يوزر تُعاد قسمة الأرقام بالتساوي فوراً</span>
+            <span class="text-[11px] text-emerald-700 font-semibold">الحصة الفارغة تعني توزيعًا تلقائيًا، والحصة الصفرية توقف إسناد أرقام جديدة. التواصلات السابقة محفوظة.</span>
           </div>
 
           <!-- نموذج إضافة يوزر جديد -->
-          <form id="createCrmUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-3">
+          <form id="createCrmUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 mb-3">
             <input type="text" id="newCrmUsername" required placeholder="اليوزر (مثال: user1)" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
             <input type="password" minlength="10" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
             <select id="newCrmGender" required class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
@@ -782,6 +782,7 @@
               <option value="admin">مدير نظام (Admin)</option>
               <option value="vip">موظف VIP</option>
             </select>
+            <input type="number" id="newCrmQuota" min="0" max="2147483647" step="1" placeholder="الحصة (فارغة = تلقائي)" title="عدد العملاء المسندين، اتركها فارغة للتوزيع التلقائي" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
             <button type="submit" id="btnSubmitNewCrmUser" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-sm transition cursor-pointer">
               ➕ إضافة وتقسيم الأرقام
             </button>
@@ -846,7 +847,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input type="text" id="vipDisplayNameInput" placeholder="الاسم الظاهر" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500">
                 <input type="text" id="vipUsernameInput" placeholder="اليوزر" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
-                <input type="text" id="vipPasswordInput" placeholder="الباسورد" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
+                <input type="password" id="vipPasswordInput" placeholder="الباسورد" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
               </div>
               <button type="button" id="btnSaveVipUser" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-1.5 rounded-lg transition cursor-pointer">
                 💾 حفظ / تعديل حساب VIP
@@ -1130,6 +1131,7 @@
       let searchDebounceTimer = null;
       let vipCleanupActive = false;
       let vipRealtimeRefreshTimer = null;
+      let clientRealtimeRefreshTimer = null;
 
       // جلب اليوزرات من جدول crm_users في Supabase
       async function fetchCrmUsersFromCloud() {
@@ -1137,7 +1139,7 @@
         try {
           const { data, error } = await supabase
             .from('crm_users')
-            .select('id,username,gender,role,is_active,created_at,auth_user_id')
+           .select('id,username,gender,role,is_active,created_at,auth_user_id,client_quota')
             .order('created_at', { ascending: true });
 
           if (error) throw error;
@@ -1166,59 +1168,413 @@
       }
 
       function renderCrmUsersTable() {
-        const tbody = document.getElementById('crmUsersTableBody');
-        if (!tbody) return;
-        tbody.innerHTML = '';
 
-        if (crmUsersList.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center p-4 text-gray-400">لا توجد يوزرات مضافة بعد. أضف أول يوزر من النموذج أعلاه ليتم تقسيم الأرقام تلقائياً.</td></tr>';
-          return;
+  const tbody = document.getElementById('crmUsersTableBody');
+
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  if (!currentUser || currentUser.role !== 'admin') {
+    return;
+  }
+
+  const oldSummary = document.getElementById('quotaSummary');
+
+  if (oldSummary) oldSummary.remove();
+
+  const unassignedMen = clients.filter(c =>
+    !c.assigned_username &&
+    ['men', 'general', '', null, undefined].includes(c.category)
+  ).length;
+
+  const unassignedWomen = clients.filter(c =>
+    !c.assigned_username &&
+    c.category === 'women'
+  ).length;
+
+  const summary = document.createElement('div');
+
+  summary.id = 'quotaSummary';
+
+  summary.className =
+    'grid grid-cols-2 gap-3 bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3';
+
+  summary.innerHTML = `
+    <div class="text-center">
+      <div class="text-xs font-bold text-blue-700">
+        رصيد الرجال غير المسند
+      </div>
+      <div class="text-2xl font-extrabold text-blue-900">
+        ${unassignedMen.toLocaleString('ar-EG')}
+      </div>
+    </div>
+
+    <div class="text-center">
+      <div class="text-xs font-bold text-pink-700">
+        رصيد السيدات غير المسند
+      </div>
+      <div class="text-2xl font-extrabold text-pink-900">
+        ${unassignedWomen.toLocaleString('ar-EG')}
+      </div>
+    </div>
+  `;
+
+  const table = tbody.closest('table');
+
+  if (table && table.parentElement) {
+    table.parentElement.before(summary);
+  }
+
+  if (!crmUsersList.length) {
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center p-4">
+          لا توجد حسابات
+        </td>
+      </tr>
+    `;
+
+    return;
+
+  }
+
+  crmUsersList.forEach(u => {
+
+    const assigned = clients.filter(c =>
+      c.assigned_username === u.username
+    );
+
+    const worked = assigned.filter(c =>
+
+      Number(c.whatsapp_contact_count || 0) > 0 ||
+
+      String(c.contacted_at || '').trim() !== '' ||
+
+      [
+        'تم',
+        'متابعة',
+        'لم يرد',
+        'تذكير',
+        'تم التواصل',
+        'تمت المتابعة'
+      ].includes(c.status)
+
+    ).length;
+
+    const untouched = assigned.length - worked;
+
+    const quota = u.client_quota;
+
+    const quotaText = quota == null
+      ? 'تلقائي'
+      : Number(quota).toLocaleString('ar-EG');
+
+    const tr = document.createElement('tr');
+
+    tr.className = 'hover:bg-gray-50 border-b';
+
+    tr.innerHTML = `
+
+      <td class="p-2.5 font-bold">
+        ${escapeHtml(u.username)}
+      </td>
+
+      <td class="p-2.5 text-xs">
+        ${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}
+      </td>
+
+      <td class="p-2.5">
+        ${u.gender === 'female' ? 'سيدات' : 'رجال'}
+      </td>
+
+      <td class="p-2.5">
+
+        ${u.role === 'admin'
+          ? 'مدير'
+          : u.role === 'vip'
+          ? 'VIP'
+          : 'موظف'}
+
+        <div class="${u.is_active
+          ? 'text-emerald-600'
+          : 'text-red-600'} text-xs">
+
+          ${u.is_active ? 'نشط' : 'موقوف'}
+
+        </div>
+
+      </td>
+
+      <td class="p-2.5">
+
+        <div class="font-extrabold text-emerald-700">
+          ${assigned.length.toLocaleString('ar-EG')} عميل
+        </div>
+
+        ${u.role === 'agent' ? `
+
+          <div class="text-xs text-blue-700">
+            الحصة: ${quotaText}
+          </div>
+          ${quota != null && assigned.length > Number(quota) ? `<div class="text-xs text-amber-700">العدد أعلى من الحصة — راجع التواصلات السابقة</div>` : ''}
+
+          <div class="text-xs text-green-600">
+            سبق العمل: ${worked.toLocaleString('ar-EG')}
+          </div>
+
+          <div class="text-xs text-amber-600">
+            لم يتم العمل: ${untouched.toLocaleString('ar-EG')}
+          </div>
+
+        ` : ''}
+
+      </td>
+
+      <td class="p-2.5">
+
+        <div class="flex flex-wrap gap-1 justify-center">
+
+          ${u.username !== 'admin' ? `
+
+            <button type="button"
+              data-action="rename"
+              class="bg-indigo-50 text-indigo-700 border
+              border-indigo-200 px-2 py-1 rounded-lg text-xs">
+              ✏️ تعديل اليوزر
+            </button>
+
+          ` : ''}
+
+          ${u.role === 'agent' ? `
+
+            <button type="button"
+              data-action="quota"
+              class="bg-blue-50 text-blue-700 border
+              border-blue-200 px-2 py-1 rounded-lg text-xs">
+              🎯 تحديد الحصة
+            </button>
+
+          ` : ''}
+
+          <button type="button"
+            data-action="password"
+            class="bg-slate-50 text-slate-700 border
+            px-2 py-1 rounded-lg text-xs">
+            🔑 كلمة المرور
+          </button>
+
+          ${u.username !== 'admin' ? `
+
+            <button type="button"
+              data-action="toggle"
+              class="bg-amber-50 text-amber-700 border
+              px-2 py-1 rounded-lg text-xs">
+
+              ${u.is_active ? 'إيقاف' : 'تفعيل'}
+
+            </button>
+
+            <button type="button"
+              data-action="delete"
+              class="bg-red-50 text-red-700 border
+              px-2 py-1 rounded-lg text-xs">
+              حذف
+            </button>
+
+          ` : ''}
+
+        </div>
+
+      </td>
+
+    `;
+
+    tr.querySelectorAll('button[data-action]').forEach(btn => {
+
+      btn.addEventListener('click', async function() {
+
+        const action = this.dataset.action;
+
+        const payload = {
+          action,
+          id: u.id
+        };
+
+
+        // تعديل اسم المستخدم
+
+        if (action === 'rename') {
+
+          const value = prompt(
+            'اكتب اسم اليوزر الجديد:',
+            u.username
+          );
+
+          if (value === null) return;
+
+          const username = value.trim().toLowerCase();
+
+          if (username === u.username) return;
+
+          if (
+            !/^[a-z0-9][a-z0-9._-]{0,39}$/.test(username)
+            || username === 'admin'
+          ) {
+            return alert('اسم اليوزر غير صحيح');
+          }
+
+          payload.new_username = username;
+
         }
 
-        crmUsersList.forEach(u => {
-          const assignedCount = clients.filter(c => (c.assigned_username || c.employee) === u.username).length;
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-emerald-50/40';
-          tr.innerHTML = `
-            <td class="p-2.5 font-mono font-extrabold text-gray-900">${escapeHtml(u.username)}</td>
-            <td class="p-2.5 font-mono text-xs text-gray-700">${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}</td>
-            <td class="p-2.5">
-              ${u.gender === 'female'
-                ? '<span class="bg-pink-100 text-pink-700 text-[10px] px-2 py-0.5 rounded-full font-bold">🧕 سيدات</span>'
-                : '<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full font-bold">👨 رجال</span>'}
-            </td>
-            <td class="p-2.5 text-xs font-bold">${u.role === 'admin' ? '👑 مدير' : u.role === 'vip' ? 'VIP' : 'موظف'} ${u.is_active ? '• نشط' : '• موقوف'}</td>
-            <td class="p-2.5 font-extrabold text-emerald-700">${assignedCount.toLocaleString('ar-EG')} رقم</td>
-            <td class="p-2.5 text-center">
-              <div class="flex items-center justify-center gap-1.5">
-                <button type="button" class="edit-crm-user-pass-btn bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(u.username)}">🔑 ضبط كلمة المرور</button>
-                <button type="button" class="toggle-crm-user-btn bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg text-[10px]" data-id="${escapeHtml(u.id)}">${u.is_active ? "إيقاف" : "تفعيل"}</button>
-                <button type="button" class="del-crm-user-btn bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(u.username)}">🗑️ حذف</button>
-              </div>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
 
-        tbody.querySelectorAll('.edit-crm-user-pass-btn').forEach(btn => {
-          btn.addEventListener('click', async function() {
-            const password=prompt('أدخل كلمة مرور جديدة (10 خانات على الأقل) ثم سلّمها لصاحب الحساب بطريقة آمنة:');
-            if(password===null) return;
-            if(password.length<10) return alert('كلمة المرور لا تقل عن 10 خانات.');
-            try { await manageAccount({action:'password',id:this.dataset.id,password}); await fetchCrmUsersFromCloud(); alert('تم ضبط كلمة المرور وربط تسجيل الدخول.'); }
-            catch(e){alert(e.message);}
-          });
-        });
-        tbody.querySelectorAll('.toggle-crm-user-btn,.del-crm-user-btn').forEach(btn => {
-          btn.addEventListener('click', async function(){
-            const action=this.classList.contains('del-crm-user-btn')?'delete':'toggle';
-            if(!confirm('تأكيد الإجراء؟ ستتم إعادة قسمة العملاء.')) return;
-            try { await manageAccount({action,id:this.dataset.id}); await fetchCrmUsersFromCloud(); await fetchClientsFromCloud(true); alert('تم تنفيذ العملية.'); }
-            catch(e){alert(e.message);}
-          });
-        });
-      }
+        // تحديد حصة العملاء
 
+        if (action === 'quota') {
+
+          const value = prompt(
+
+            'حدد عدد العملاء المطلوب إسنادهم للموظف:\n\n' +
+            'اترك الخانة فارغة للتوزيع التلقائي.\n' +
+            'اكتب 0 لإيقاف إسناد عملاء جدد.\n' +
+            'التواصلات السابقة ستظل محفوظة.',
+
+            u.client_quota == null
+              ? ''
+              : String(u.client_quota)
+
+          );
+
+          if (value === null) return;
+
+          if (value.trim() === '') {
+
+            payload.client_quota = null;
+
+          } else {
+
+            const quota = Number(value);
+
+            if (
+              !Number.isSafeInteger(quota) ||
+              quota < 0 ||
+              quota > 2147483647
+            ) {
+              return alert('أدخل عددًا صحيحًا صالحًا');
+            }
+
+            payload.client_quota = quota;
+
+          }
+
+          if (!confirm('هل تريد تطبيق الحصة وإعادة التوزيع؟')) {
+            return;
+          }
+
+        }
+
+
+        // تغيير كلمة المرور
+
+        if (action === 'password') {
+
+          const password = prompt(
+            'أدخل كلمة مرور جديدة لا تقل عن 10 خانات:'
+          );
+
+          if (password === null) return;
+
+          if (password.length < 10) {
+
+            return alert(
+              'كلمة المرور يجب ألا تقل عن 10 خانات'
+            );
+
+          }
+
+          payload.password = password;
+
+        }
+
+
+        // إيقاف أو تفعيل الحساب
+
+        if (action === 'toggle') {
+
+          if (!confirm(
+            u.is_active
+              ? 'هل تريد إيقاف الحساب وإعادة توزيع عملائه؟'
+              : 'هل تريد تفعيل الحساب؟'
+          )) return;
+
+        }
+
+
+        // حذف الحساب
+
+        if (action === 'delete') {
+
+          if (!confirm(
+            'هل أنت متأكد من حذف اليوزر؟ ' +
+            'لن يتم حذف بيانات العملاء.'
+          )) return;
+
+        }
+
+
+        this.disabled = true;
+
+        try {
+
+          const result = await manageAccount(payload);
+          if (action === 'rename' || action === 'quota') {
+            await logActivity('إدارة اليوزرات', currentUser.username, u.username, action === 'rename' ? `تعديل الاسم: ${u.username} ← ${payload.new_username}` : `تعديل الحصة: ${payload.client_quota == null ? 'تلقائي' : payload.client_quota}`);
+            fetchActivityLogs();
+          }
+
+          await fetchClientsFromCloud(true);
+
+          await fetchCrmUsersFromCloud();
+
+          if (action === 'quota') {
+
+            alert(
+
+              'تم حفظ الحصة بنجاح.\n' +
+
+              'العدد الفعلي المسند: ' +
+
+              (result.assigned_count ?? 'راجع الجدول')
+
+            );
+
+          } else {
+
+            alert(result.message || 'تم تنفيذ العملية بنجاح');
+
+          }
+
+        } catch (err) {
+
+          alert('حدث خطأ: ' + err.message);
+
+        } finally {
+
+          this.disabled = false;
+
+        }
+
+      });
+
+    });
+
+    tbody.appendChild(tr);
+
+  });
+
+}
       // جلب كلمات السر المحدثة من السحابة لتعمل على كل الأجهزة
       async function fetchSettingsFromCloud() {}
       function renderAdminPassCards() {}
@@ -1339,21 +1695,19 @@
       }
 
       // اختيار اليوزر الأقل حملاً في القسم عند إضافة عميل بدون تحديد يوزر
-      function getAutoAssignedUsername(category) {
-        const targetGender = category === 'women' ? 'female' : 'male';
-        const eligibleUsers = crmUsersList.filter(u => u.is_active && u.role === 'agent' && u.gender === targetGender);
-        if (eligibleUsers.length === 0) return '';
+      function getAssignmentLoads() {
+        const loads = new Map();
+        for (const c of clients) {
+          if (c.assigned_username) loads.set(c.assigned_username, (loads.get(c.assigned_username) || 0) + 1);
+        }
+        return loads;
+      }
 
-        let minUser = eligibleUsers[0].username;
-        let minCount = Infinity;
-        eligibleUsers.forEach(u => {
-          const count = clients.filter(c => (c.assigned_username || c.employee) === u.username).length;
-          if (count < minCount) {
-            minCount = count;
-            minUser = u.username;
-          }
-        });
-        return minUser;
+      function getAutoAssignedUsername(category, loads = getAssignmentLoads()) {
+        const gender = category === 'women' ? 'female' : 'male';
+        const eligible = crmUsersList.filter(u => u.is_active && u.role === 'agent' && u.gender === gender && (u.client_quota == null || (loads.get(u.username) || 0) < Number(u.client_quota)));
+        eligible.sort((a,b) => Number(a.client_quota == null) - Number(b.client_quota == null) || (loads.get(a.username) || 0) - (loads.get(b.username) || 0));
+        return eligible[0]?.username || null;
       }
 
       async function logActivity(actionType, userTag, clientName, details) {
@@ -2015,7 +2369,8 @@
           supabase
             .channel('clients_db_changes_timestamped')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, () => {
-              if (currentUser && currentUser.role !== 'vip' && currentSection !== 'vip') fetchClientsFromCloud(true);
+              clearTimeout(clientRealtimeRefreshTimer);
+              clientRealtimeRefreshTimer = setTimeout(() => { if (currentUser && currentUser.role !== 'vip' && currentSection !== 'vip') fetchClientsFromCloud(true); }, 500);
             })
             .subscribe();
 
@@ -2189,7 +2544,7 @@
         // إذا كان المستخدم موظف (agent) وليس أدمن: يرى فقط الأرقام الموزعة على يوزره
         if (currentUser && currentUser.role === 'agent') {
           const myUser = String(currentUser.username || '').toLowerCase();
-          sectionList = sectionList.filter(c => String(c.assigned_username || c.employee || '').toLowerCase() === myUser);
+          sectionList = sectionList.filter(c => String(c.assigned_username || '').toLowerCase() === myUser);
         }
         return sectionList;
       }
@@ -2347,7 +2702,7 @@
           const tier = calculateTier(c.amount);
           const normalizedPhone = normalizePhoneNumber(c.phone);
           const waPhone = formatWhatsAppPhone(normalizedPhone);
-          const assignedUser = c.assigned_username || c.employee || '-';
+          const assignedUser = c.assigned_username || '-';
           
           const waMessage = `السلام عليكم و رحمة الله و بركاته\nمع حضرتك فريق العلاقات العامة بالمحطات السبع`;
           const waLink = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}`;
@@ -2554,7 +2909,7 @@
         document.getElementById('clientNotes').value = client.notes || '';
         populateClientEmployeeDropdown();
         const empSel = document.getElementById('clientEmployeeSelect');
-        const assigned = client.assigned_username || client.employee || '';
+        const assigned = client.assigned_username || '';
         if ([...empSel.options].some(o => o.value === assigned)) empSel.value = assigned;
         document.getElementById('modalTitle').innerText = 'تعديل بيانات العميل';
         document.getElementById('clientModal').style.display = 'flex';
@@ -2652,7 +3007,7 @@
 
         const empMap = {};
         monthClients.forEach(c => {
-          const usr = c.assigned_username || c.employee || 'غير موزع';
+          const usr = c.assigned_username || 'غير موزع';
           if (!empMap[usr]) empMap[usr] = { total: 0, done: 0, noAnswer: 0, pending: 0, revenue: 0 };
           empMap[usr].total++;
           if (isContactDoneStatus(c.status)) empMap[usr].done++;
@@ -2818,7 +3173,7 @@
               try {
                 const p=await loadAuthenticatedProfile();
                 if(!p){await supabase.auth.signOut();location.reload();return;}
-                if(p.role!==currentUser.role||p.gender!==currentUser.gender){location.reload();return;}
+                if(p.role!==currentUser.role||p.gender!==currentUser.gender||p.username!==currentUser.username){location.reload();return;}
                 if(currentSection==='vip') await fetchVipClientsFromCloud();
                 else await fetchClientsFromCloud(true);
               } catch(e){console.warn('Refresh error',e);}
@@ -2836,7 +3191,7 @@
           if (!supabase || !currentUser || currentUser.role !== 'admin') return;
 
           const username = document.getElementById('newCrmUsername').value.trim().toLowerCase();
-          const password = document.getElementById('newCrmPassword').value.trim();
+          const password = document.getElementById('newCrmPassword').value;
           const gender = document.getElementById('newCrmGender').value;
           const role = document.getElementById('newCrmRole').value || 'agent';
           const btn = document.getElementById('btnSubmitNewCrmUser');
@@ -2849,16 +3204,19 @@
           btn.innerText = 'جاري الإنشاء والتوزيع...';
 
           try {
-            const data = await manageAccount({action:'create',username,password,gender,role});
+            const rawQuota = document.getElementById('newCrmQuota').value.trim();
+            const client_quota = role === 'agent' && rawQuota !== '' ? Number(rawQuota) : null;
+            if (client_quota !== null && (!Number.isSafeInteger(client_quota) || client_quota < 0 || client_quota > 2147483647)) throw new Error('الحصة غير صحيحة');
+            const data = await manageAccount({action:'create',username,password,gender,role,client_quota});
 
             if (data && data.success === false) {
               alert('⚠️ ' + data.message);
             } else {
-              logActivity('إدارة اليوزرات', currentUser.username, username, `تم إنشاء اليوزر (${username}) قسم (${gender === 'female' ? 'سيدات' : 'رجال'}) وتوزيع الأرقام بالتساوي`);
+              logActivity('إدارة اليوزرات', currentUser.username, username, `تم إنشاء اليوزر (${username}) قسم (${gender === 'female' ? 'سيدات' : 'رجال'}) وتطبيق الحصة المحددة`);
               document.getElementById('createCrmUserForm').reset();
               await fetchCrmUsersFromCloud();
               await fetchClientsFromCloud(true);
-              alert('✅ ' + (data?.message || 'تم إضافة اليوزر وتوزيع الأرقام بالتساوي بنجاح'));
+              alert('✅ ' + (data?.message || 'تم إضافة اليوزر وتطبيق الحصة بنجاح'));
             }
           } catch (err) {
             alert('خطأ أثناء إنشاء اليوزر: ' + err.message);
@@ -2928,6 +3286,7 @@
           if (currentUser && currentUser.role === 'admin') {
             await fetchSettingsFromCloud();
             await fetchCrmUsersFromCloud();
+            await fetchClientsFromCloud(true);
             renderAdminPassCards();
             fetchActivityLogs();
             document.getElementById('adminHistoryModal').style.display = 'flex';
@@ -3025,7 +3384,8 @@
           const id = document.getElementById('editClientId').value;
           const statusVal = document.getElementById('clientStatus').value;
           const originalStatusVal = document.getElementById('editOriginalStatus').value;
-          const categoryVal = document.getElementById('clientCategory').value || 'men';
+          let categoryVal = document.getElementById('clientCategory').value || 'men';
+          if (id && categoryVal === 'men') { const old = clients.find(c => String(c.id) === String(id)); if (old && old.category === 'general') categoryVal = 'general'; }
           let contactedAtVal = document.getElementById('editContactedAt').value;
           const todayStr = new Date().toISOString().split('T')[0];
 
@@ -3042,9 +3402,16 @@
             }
           }
 
-          let assignedUser = currentUser?.role==='agent' ? currentUser.username : document.getElementById('clientEmployeeSelect').value;
-          if (!assignedUser) {
-            assignedUser = (currentUser && currentUser.role === 'agent') ? currentUser.username : getAutoAssignedUsername(categoryVal);
+          const existing = id ? clients.find(c => String(c.id) === String(id)) : null;
+          let assignedUser = currentUser?.role === 'agent' ? currentUser.username : document.getElementById('clientEmployeeSelect').value;
+          if (!assignedUser) assignedUser = existing ? (existing.assigned_username || null) : getAutoAssignedUsername(categoryVal);
+          if (assignedUser && (!existing || existing.assigned_username !== assignedUser || (existing.category === 'women') !== (categoryVal === 'women'))) {
+            const assignee = crmUsersList.find(u => u.username === assignedUser && u.is_active && u.role === 'agent' && u.gender === (categoryVal === 'women' ? 'female' : 'male'));
+            const count = getAssignmentLoads().get(assignedUser) || 0;
+            if (!assignee || (assignee.client_quota != null && count >= Number(assignee.client_quota))) {
+              submitBtn.disabled = false; submitBtn.innerText = 'حفظ في السحابة';
+              return alert('حصة الموظف مكتملة أو القسم غير مطابق. اختر موظفًا آخر أو عدل الحصة من لوحة الأدمن.');
+            }
           }
 
           const clientPayload = {
@@ -3054,10 +3421,10 @@
             status: statusVal,
             category: categoryVal,
             assigned_username: assignedUser,
-            employee: assignedUser,
+            employee: existing ? existing.employee : (assignedUser || ''),
             notes: document.getElementById('clientNotes').value.trim(),
             contacted_at: contactedAtVal,
-            date: todayStr
+            date: existing ? existing.date : todayStr
           };
           if (!id) clientPayload.whatsapp_contact_count = 0;
 
@@ -3081,7 +3448,7 @@
 
         document.getElementById('fileInput').addEventListener('change', function(e) {
           const file = e.target.files[0];
-          if (!file || !supabase) return;
+          if (!file || !supabase || currentUser?.role !== 'admin') return;
 
           const reader = new FileReader();
           reader.onload = async function(evt) {
@@ -3091,10 +3458,9 @@
               const todayStr = new Date().toISOString().split('T')[0];
 
               const category = (currentSection === 'women') ? 'women' : 'men';
-              const targetGender = category === 'women' ? 'female' : 'male';
-              const activeSectionUsers = crmUsersList
-                .filter(u => u.is_active && u.role === 'agent' && u.gender === targetGender)
-                .map(u => u.username);
+              await fetchCrmUsersFromCloud();
+              await fetchClientsFromCloud(true);
+              const assignmentLoads = getAssignmentLoads();
 
               const rowsToInsert = [];
               const seenPhonesInImport = new Set();
@@ -3105,7 +3471,7 @@
               });
 
               let duplicateCount = 0;
-              let distIndex = 0;
+              let unassignedImported = 0;
 
               jsonData.forEach(row => {
                 const name = row['الاسم'] || row['اسم العميل'] || row['Name'] || '';
@@ -3131,14 +3497,9 @@
                   }
                   if (phone) seenPhonesInImport.add(phoneKey);
 
-                  // توزيع بالتساوي على يوزرات القسم النشطين
-                  let assignedUser = '';
-                  if (currentUser && currentUser.role === 'agent') {
-                    assignedUser = currentUser.username;
-                  } else if (activeSectionUsers.length > 0) {
-                    assignedUser = activeSectionUsers[distIndex % activeSectionUsers.length];
-                    distIndex++;
-                  }
+                  const assignedUser = getAutoAssignedUsername(category, assignmentLoads);
+                  if (assignedUser) assignmentLoads.set(assignedUser, (assignmentLoads.get(assignedUser) || 0) + 1);
+                  else unassignedImported++;
 
                   rowsToInsert.push({
                     name: String(name || 'عميل').trim(),
@@ -3147,7 +3508,7 @@
                     status: status,
                     category: category,
                     assigned_username: assignedUser,
-                    employee: assignedUser,
+                    employee: assignedUser || '',
                     notes: String(notes).trim(),
                     contacted_at: contactedAt,
                     whatsapp_contact_count: 0,
@@ -3162,8 +3523,8 @@
                   if (error) throw error;
                 }
 
-                logActivity('استيراد شيت', currentUser ? currentUser.username : 'system', `${rowsToInsert.length} عملاء`, `استيراد ${rowsToInsert.length} عميل وتوزيعهم بالتساوي على اليوزرات`);
-                alert(`✅ تم استيراد ${rowsToInsert.length.toLocaleString('ar-EG')} عميل وتوزيعهم بالتساوي على اليوزرات.\n🧹 تم تخطي ${duplicateCount.toLocaleString('ar-EG')} رقم مكرر.`);
+                logActivity('استيراد شيت', currentUser ? currentUser.username : 'system', `${rowsToInsert.length} عملاء`, `استيراد ${rowsToInsert.length} عميل حسب الحصص؛ غير مسند: ${unassignedImported}`);
+                alert(`✅ تم استيراد ${rowsToInsert.length.toLocaleString('ar-EG')} عميل حسب الحصص.\nالرصيد غير المسند من الاستيراد: ${unassignedImported}\n🧹 تم تخطي ${duplicateCount.toLocaleString('ar-EG')} رقم مكرر.`);
                 fetchClientsFromCloud(true);
               } else {
                 alert(`⚠️ لم تتم إضافة عملاء جدد (تم العثور على ${duplicateCount.toLocaleString('ar-EG')} رقم مكرر).`);
@@ -3189,7 +3550,7 @@
             'حالة التواصل': c.status || 'لم يتم',
             'عدد مرات التواصل عبر واتساب': getStandardContactCount(c),
             'آخر تواصل': c.contacted_at || '',
-            'اليوزر المسؤول': c.assigned_username || c.employee || '',
+            'اليوزر المسؤول': c.assigned_username || '',
             'تاريخ الإضافة': c.date || '',
             'الملاحظات': c.notes || ''
           }));
@@ -3210,7 +3571,7 @@
           });
 
           activeClients.forEach(c => {
-            const usr = c.assigned_username || c.employee || 'غير موزع';
+            const usr = c.assigned_username || 'غير موزع';
             if (!empMap[usr]) empMap[usr] = { total: 0, done: 0, noAnswer: 0, pending: 0, reminder: 0, revenue: 0 };
             empMap[usr].total++;
             if (isContactDoneStatus(c.status)) empMap[usr].done++;
