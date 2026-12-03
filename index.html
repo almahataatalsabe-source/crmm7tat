@@ -215,7 +215,9 @@
       cursor: not-allowed !important;
       transform: none !important;
     }
-  </style>
+  
+.agent-restricted #btnRemoveDuplicates,.agent-restricted #btnBulkDelete,.agent-restricted .del-btn,.agent-restricted #btnImport {display:none !important;}
+</style>
 </head>
 <body class="bg-gray-50 text-gray-800 p-4 md:p-6 min-h-screen">
 
@@ -769,7 +771,7 @@
           <!-- نموذج إضافة يوزر جديد -->
           <form id="createCrmUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-3">
             <input type="text" id="newCrmUsername" required placeholder="اليوزر (مثال: user1)" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
-            <input type="text" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
+            <input type="password" minlength="10" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
             <select id="newCrmGender" required class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
               <option value="">-- اختر القسم (رجال / سيدات) --</option>
               <option value="male">رجال (القسم الرجالي)</option>
@@ -778,6 +780,7 @@
             <select id="newCrmRole" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
               <option value="agent">موظف (يستلم حصة أرقام)</option>
               <option value="admin">مدير نظام (Admin)</option>
+              <option value="vip">موظف VIP</option>
             </select>
             <button type="submit" id="btnSubmitNewCrmUser" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-sm transition cursor-pointer">
               ➕ إضافة وتقسيم الأرقام
@@ -790,7 +793,7 @@
               <thead class="bg-emerald-100/60 text-emerald-950 font-bold">
                 <tr>
                   <th class="p-2.5">اليوزر (Username)</th>
-                  <th class="p-2.5">كلمة المرور</th>
+                  <th class="p-2.5">حالة تسجيل الدخول</th>
                   <th class="p-2.5">القسم / النوع</th>
                   <th class="p-2.5">الصلاحية</th>
                   <th class="p-2.5">الأرقام المسندة حالياً</th>
@@ -823,7 +826,7 @@
                 </div>
                 <div class="mt-2 flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-100">
                   <span class="text-xs text-gray-500 font-semibold">الباسورد:</span>
-                  <span class="font-mono text-xs font-extrabold text-slate-900" id="displayAdminPass">***</span>
+                  <span class="font-mono text-xs font-extrabold text-slate-900" id="displayAdminPass">غير معروضة</span>
                 </div>
               </div>
               <button type="button" id="btnChangeAdminPass" class="w-full bg-slate-800 hover:bg-black text-white text-xs font-bold py-1.5 rounded-lg transition cursor-pointer">
@@ -1107,10 +1110,7 @@
       }
 
       // حسابات النظام الأساسية
-      let cloudUsers = {
-        admin: { pass: '123', role: 'admin', name: 'admin' },
-        vip: { username: '', pass: '', role: 'vip', name: 'vip', enabled: false }
-      };
+      // Legacy credentials removed
 
       // قائمة اليوزرات الديناميكية من جدول crm_users
       let crmUsersList = [];
@@ -1137,10 +1137,11 @@
         try {
           const { data, error } = await supabase
             .from('crm_users')
-            .select('*')
+            .select('id,username,gender,role,is_active,created_at,auth_user_id')
             .order('created_at', { ascending: true });
 
-          if (!error && data) {
+          if (error) throw error;
+          if (data) {
             crmUsersList = data;
             renderCrmUsersTable();
             populateClientEmployeeDropdown();
@@ -1180,17 +1181,18 @@
           tr.className = 'hover:bg-emerald-50/40';
           tr.innerHTML = `
             <td class="p-2.5 font-mono font-extrabold text-gray-900">${escapeHtml(u.username)}</td>
-            <td class="p-2.5 font-mono text-xs text-gray-700">${escapeHtml(u.password || '***')}</td>
+            <td class="p-2.5 font-mono text-xs text-gray-700">${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}</td>
             <td class="p-2.5">
               ${u.gender === 'female'
                 ? '<span class="bg-pink-100 text-pink-700 text-[10px] px-2 py-0.5 rounded-full font-bold">🧕 سيدات</span>'
                 : '<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full font-bold">👨 رجال</span>'}
             </td>
-            <td class="p-2.5 text-xs font-bold">${u.role === 'admin' ? '👑 مدير' : 'موظف'}</td>
+            <td class="p-2.5 text-xs font-bold">${u.role === 'admin' ? '👑 مدير' : u.role === 'vip' ? 'VIP' : 'موظف'} ${u.is_active ? '• نشط' : '• موقوف'}</td>
             <td class="p-2.5 font-extrabold text-emerald-700">${assignedCount.toLocaleString('ar-EG')} رقم</td>
             <td class="p-2.5 text-center">
               <div class="flex items-center justify-center gap-1.5">
-                <button type="button" class="edit-crm-user-pass-btn bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(u.username)}">🔑 الباسورد</button>
+                <button type="button" class="edit-crm-user-pass-btn bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(u.username)}">🔑 ضبط كلمة المرور</button>
+                <button type="button" class="toggle-crm-user-btn bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg text-[10px]" data-id="${escapeHtml(u.id)}">${u.is_active ? "إيقاف" : "تفعيل"}</button>
                 <button type="button" class="del-crm-user-btn bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" data-id="${escapeHtml(u.id)}" data-username="${escapeHtml(u.username)}">🗑️ حذف</button>
               </div>
             </td>
@@ -1200,158 +1202,45 @@
 
         tbody.querySelectorAll('.edit-crm-user-pass-btn').forEach(btn => {
           btn.addEventListener('click', async function() {
-            const userId = this.dataset.id;
-            const uname = this.dataset.username;
-            const newPass = prompt(`أدخل كلمة المرور الجديدة لليوزر (${uname}):`);
-            if (!newPass || newPass.trim().length < 3) {
-              if (newPass !== null) alert('كلمة المرور يجب أن تكون 3 خانات على الأقل.');
-              return;
-            }
-            const { error } = await supabase.from('crm_users').update({ password: newPass.trim() }).eq('id', userId);
-            if (error) {
-              alert('خطأ في تحديث الباسورد: ' + error.message);
-            } else {
-              logActivity('أمان وكلمات سر', currentUser ? currentUser.name : 'admin', uname, `تم تغيير كلمة مرور اليوزر ${uname}`);
-              await fetchCrmUsersFromCloud();
-              alert('تم تحديث كلمة المرور بنجاح ✅');
-            }
+            const password=prompt('أدخل كلمة مرور جديدة (10 خانات على الأقل) ثم سلّمها لصاحب الحساب بطريقة آمنة:');
+            if(password===null) return;
+            if(password.length<10) return alert('كلمة المرور لا تقل عن 10 خانات.');
+            try { await manageAccount({action:'password',id:this.dataset.id,password}); await fetchCrmUsersFromCloud(); alert('تم ضبط كلمة المرور وربط تسجيل الدخول.'); }
+            catch(e){alert(e.message);}
           });
         });
-
-        tbody.querySelectorAll('.del-crm-user-btn').forEach(btn => {
-          btn.addEventListener('click', async function() {
-            const userId = this.dataset.id;
-            const uname = this.dataset.username;
-            if (!confirm(`هل أنت متأكد من حذف اليوزر (${uname})؟ سيتم إعادة توزيع أرقامه بالتساوي على باقي اليوزرات النشطة تلقائياً.`)) return;
-
-            const { error } = await supabase.rpc('admin_delete_crm_user', { p_user_id: userId });
-            if (error) {
-              // fallback direct delete if RPC not created yet
-              const delRes = await supabase.from('crm_users').delete().eq('id', userId);
-              if (delRes.error) return alert('خطأ في حذف اليوزر: ' + delRes.error.message);
-            }
-
-            logActivity('إدارة اليوزرات', currentUser ? currentUser.name : 'admin', uname, `تم حذف اليوزر ${uname} وإعادة تقسيم الأرقام`);
-            await fetchCrmUsersFromCloud();
-            await fetchClientsFromCloud(true);
-            alert(`تم حذف اليوزر (${uname}) وإعادة توزيع الأرقام بالتساوي بنجاح ✅`);
+        tbody.querySelectorAll('.toggle-crm-user-btn,.del-crm-user-btn').forEach(btn => {
+          btn.addEventListener('click', async function(){
+            const action=this.classList.contains('del-crm-user-btn')?'delete':'toggle';
+            if(!confirm('تأكيد الإجراء؟ ستتم إعادة قسمة العملاء.')) return;
+            try { await manageAccount({action,id:this.dataset.id}); await fetchCrmUsersFromCloud(); await fetchClientsFromCloud(true); alert('تم تنفيذ العملية.'); }
+            catch(e){alert(e.message);}
           });
         });
       }
 
       // جلب كلمات السر المحدثة من السحابة لتعمل على كل الأجهزة
-      async function fetchSettingsFromCloud() {
-        if (!supabase) return;
-        try {
-          const { data, error } = await supabase.from('crm_settings').select('*');
-          if (!error && data && data.length > 0) {
-            data.forEach(item => {
-              if (item.key === 'pass_admin' && item.value) cloudUsers.admin.pass = String(item.value).trim();
-              if (item.key === 'vip_username') cloudUsers.vip.username = String(item.value || '').trim().toLowerCase();
-              if (item.key === 'vip_name') cloudUsers.vip.name = String(item.value || 'vip').trim() || 'vip';
-              if (item.key === 'pass_vip') cloudUsers.vip.pass = String(item.value || '').trim();
-              if (item.key === 'vip_enabled') cloudUsers.vip.enabled = String(item.value).toLowerCase() === 'true';
-            });
-            renderAdminPassCards();
-          }
-        } catch (e) {
-          console.warn("Settings cloud sync warning:", e);
+      async function fetchSettingsFromCloud() {}
+      function renderAdminPassCards() {}
+      async function manageAccount(payload) {
+        const {data,error} = await supabase.functions.invoke('crm-manage-users',{body:payload});
+        if(error) {
+          let msg=error.message;
+          try { const detail=await error.context.json(); if(detail.error) msg=detail.error; } catch(_) {}
+          throw new Error(msg);
         }
+        if(!data?.success) throw new Error(data?.error || 'لم يتم تنفيذ العملية');
+        if(data.warning) alert(data.warning);
+        return data;
       }
-
-      function renderAdminPassCards() {
-        const displayAdmin = document.getElementById('displayAdminPass');
-        const vipUsernameInput = document.getElementById('vipUsernameInput');
-        const vipDisplayNameInput = document.getElementById('vipDisplayNameInput');
-        const vipPasswordInput = document.getElementById('vipPasswordInput');
-        const vipEnabledInput = document.getElementById('vipEnabledInput');
-
-        if (displayAdmin) displayAdmin.innerText = cloudUsers.admin.pass;
-        if (vipUsernameInput) vipUsernameInput.value = cloudUsers.vip.username || '';
-        if (vipDisplayNameInput) vipDisplayNameInput.value = cloudUsers.vip.name || '';
-        if (vipPasswordInput) vipPasswordInput.value = cloudUsers.vip.pass || '';
-        if (vipEnabledInput) vipEnabledInput.checked = !!cloudUsers.vip.enabled;
-      }
-
-      async function updateCloudPassword(key, newPass) {
-        const trimmedPass = String(newPass).trim();
-        if (key === 'pass_admin') cloudUsers.admin.pass = trimmedPass;
-
-        renderAdminPassCards();
-
-        if (supabase) {
-          try {
-            const { error } = await supabase
-              .from('crm_settings')
-              .upsert({ key: key, value: trimmedPass }, { onConflict: 'key' });
-
-            if (error) {
-              alert('⚠️ لم يتم حفظ كلمة المرور في السحابة: ' + error.message);
-              return false;
-            }
-            return true;
-          } catch (e) {
-            alert('⚠️ تعذر الاتصال بالسحابة: ' + e.message);
-            return false;
-          }
-        }
-        return true;
-      }
-
-      async function saveVipUserSettings() {
-        if (!supabase) {
-          alert('تعذر الاتصال بقاعدة البيانات.');
-          return false;
-        }
-
-        const usernameEl = document.getElementById('vipUsernameInput');
-        const nameEl = document.getElementById('vipDisplayNameInput');
-        const passEl = document.getElementById('vipPasswordInput');
-        const enabledEl = document.getElementById('vipEnabledInput');
-
-        const username = String(usernameEl ? usernameEl.value : '').trim().toLowerCase();
-        const displayName = String(nameEl ? nameEl.value : '').trim();
-        const password = String(passEl ? passEl.value : '').trim();
-        const enabled = !!(enabledEl && enabledEl.checked);
-
-        if (enabled && (!username || password.length < 3)) {
-          alert('لتفعيل حساب VIP لازم تدخل اليوزر وكلمة مرور 3 خانات على الأقل.');
-          return false;
-        }
-
-        try {
-          const settingsRows = [
-            { key: 'vip_username', value: username },
-            { key: 'vip_name', value: displayName || username || 'vip' },
-            { key: 'pass_vip', value: password },
-            { key: 'vip_enabled', value: enabled ? 'true' : 'false' }
-          ];
-
-          const { error } = await supabase
-            .from('crm_settings')
-            .upsert(settingsRows, { onConflict: 'key' });
-
-          if (error) throw error;
-
-          cloudUsers.vip.username = username;
-          cloudUsers.vip.name = displayName || username || 'vip';
-          cloudUsers.vip.pass = password;
-          cloudUsers.vip.enabled = enabled;
-
-          renderAdminPassCards();
-          logActivity(
-            'أمان وكلمات سر',
-            currentUser ? currentUser.name : 'admin',
-            'حساب VIP',
-            enabled ? `تم حفظ/تحديث حساب VIP باليوزر ${username}` : 'تم تعطيل حساب VIP'
-          );
-
-          alert(enabled ? 'تم حفظ وتفعيل حساب VIP بنجاح ⭐' : 'تم حفظ البيانات وتعطيل حساب VIP.');
-          return true;
-        } catch (e) {
-          alert('تعذر حفظ حساب VIP: ' + (e.message || e));
-          return false;
-        }
+      async function loadAuthenticatedProfile() {
+        const {data:{user},error} = await supabase.auth.getUser();
+        if(error || !user) return null;
+        const {data,error:profileError}=await supabase.from('crm_users')
+          .select('id,username,gender,role,is_active,auth_user_id')
+          .eq('auth_user_id',user.id).eq('is_active',true).maybeSingle();
+        if(profileError) throw profileError;
+        return data || null;
       }
 
       function canAccessVip() {
@@ -1470,7 +1359,7 @@
       async function logActivity(actionType, userTag, clientName, details) {
         const logEntry = {
           action_type: actionType,
-          employee: userTag || (currentUser ? currentUser.username : 'system'),
+          employee: currentUser ? currentUser.username : 'system',
           client_name: clientName || '-',
           details: details || '',
           timestamp: getCurrentFormattedTimestamp()
@@ -2084,9 +1973,7 @@
               .range(from, from + batchSize - 1);
 
             if (error) {
-              const fallbackRes = await supabase.from('clients').select('*');
-              if (fallbackRes.data) allData = fallbackRes.data;
-              break;
+              throw error;
             }
 
             if (data && data.length > 0) {
@@ -2851,6 +2738,7 @@
         const vipBtn = document.getElementById('sectionVipBtn');
 
         if (nameDisplay) nameDisplay.innerText = currentUser.username;
+        document.getElementById('mainApp').classList.toggle('agent-restricted',currentUser.role==='agent');
 
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
@@ -2891,75 +2779,58 @@
 
       async function startApp() {
         initDateHeader();
-        await fetchSettingsFromCloud();
-        await fetchCrmUsersFromCloud();
-        setupRealtimeListener();
-
-        const savedSession = localStorage.getItem('crm_logged_user');
-        if (savedSession) {
-          try {
-            const parsedSession = JSON.parse(savedSession);
-            if (parsedSession) {
-              currentUser = parsedSession;
-              applyUserPermissions();
-            }
-          } catch (e) {
-            localStorage.removeItem('crm_logged_user');
-          }
-        }
-
-        // تسجيل الدخول باليوزر من جدول crm_users أو حساب الأدمن / VIP
+        localStorage.removeItem('crm_logged_user');
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
           e.preventDefault();
-          const userInp = document.getElementById('loginUsername').value.trim().toLowerCase();
-          const passInp = document.getElementById('loginPassword').value.trim();
-          const errorAlert = document.getElementById('loginErrorAlert');
-          const submitBtn = document.getElementById('loginSubmitBtn');
-
-          submitBtn.disabled = true;
-          submitBtn.innerText = 'جاري التحقق من السحابة...';
-
-          await fetchSettingsFromCloud();
-          await fetchCrmUsersFromCloud();
-
-          let matched = null;
-          if (userInp === 'admin' && passInp === cloudUsers.admin.pass) {
-            matched = { username: 'admin', role: 'admin', gender: 'male' };
-          } else if (
-            cloudUsers.vip.enabled &&
-            cloudUsers.vip.username &&
-            userInp === cloudUsers.vip.username &&
-            passInp === cloudUsers.vip.pass
-          ) {
-            matched = { username: cloudUsers.vip.username, role: 'vip', gender: 'male' };
-          } else {
-            const dbUser = crmUsersList.find(u => u.is_active && String(u.username || '').toLowerCase() === userInp && String(u.password || '') === passInp);
-            if (dbUser) {
-              matched = {
-                id: dbUser.id,
-                username: dbUser.username,
-                role: dbUser.role || 'agent',
-                gender: dbUser.gender || 'male'
-              };
-            }
-          }
-
-          if (matched) {
-            currentUser = matched;
-            localStorage.setItem('crm_logged_user', JSON.stringify(currentUser));
-            logActivity('تسجيل دخول', currentUser.username, '-', 'تم تسجيل الدخول باليوزر بنجاح');
-            errorAlert.style.display = 'none';
+          const username=document.getElementById('loginUsername').value.trim().toLowerCase();
+          const password=document.getElementById('loginPassword').value;
+          const errorAlert=document.getElementById('loginErrorAlert');
+          const btn=document.getElementById('loginSubmitBtn');
+          btn.disabled=true; errorAlert.style.display='none';
+          try {
+            if(!supabase) throw new Error('تعذر الاتصال بالسحابة');
+            const {error}=await supabase.auth.signInWithPassword({email:username+'@crm.example.com',password});
+            if(error) throw error;
+            currentUser=await loadAuthenticatedProfile();
+            if(!currentUser) throw new Error('الحساب غير مربوط أو موقوف');
+            await fetchCrmUsersFromCloud();
             applyUserPermissions();
-          } else {
-            errorAlert.innerText = 'اليوزر أو كلمة المرور غير صحيحة، يرجى المحاولة مجدداً.';
-            errorAlert.style.display = 'block';
-          }
-
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'تسجيل الدخول للمنظومة 🚀';
+            logActivity('تسجيل دخول',currentUser.username,'-','تم تسجيل الدخول');
+            document.getElementById('loginPassword').value='';
+          } catch(err) {
+            if(supabase) await supabase.auth.signOut();
+            currentUser=null; errorAlert.textContent='تعذر تسجيل الدخول: '+err.message; errorAlert.style.display='block';
+          } finally { btn.disabled=false; }
         });
+        try {
+          if(supabase) {
+            const {data:{session}}=await supabase.auth.getSession();
+            if(session) {
+              currentUser=await loadAuthenticatedProfile();
+              if(currentUser){await fetchCrmUsersFromCloud();applyUserPermissions();}
+              else await supabase.auth.signOut();
+            }
+            setupRealtimeListener();
+            let refreshing=false;
+            async function refreshSessionAndData(){
+              if(!currentUser||refreshing)return;
+              refreshing=true;
+              try {
+                const p=await loadAuthenticatedProfile();
+                if(!p){await supabase.auth.signOut();location.reload();return;}
+                if(p.role!==currentUser.role||p.gender!==currentUser.gender){location.reload();return;}
+                if(currentSection==='vip') await fetchVipClientsFromCloud();
+                else await fetchClientsFromCloud(true);
+              } catch(e){console.warn('Refresh error',e);}
+              finally{refreshing=false;}
+            }
+            setInterval(refreshSessionAndData,30000);
+            window.addEventListener('focus',refreshSessionAndData);
+          }
+        } catch(e){console.warn(e); if(supabase) await supabase.auth.signOut();currentUser=null;}
 
-        // إضافة يوزر جديد من داخل لوحة الأدمن + تقسيم الأرقام تلقائياً
+
+      // إضافة يوزر جديد من داخل لوحة الأدمن + تقسيم الأرقام تلقائياً
         document.getElementById('createCrmUserForm').addEventListener('submit', async function(e) {
           e.preventDefault();
           if (!supabase || !currentUser || currentUser.role !== 'admin') return;
@@ -2978,14 +2849,7 @@
           btn.innerText = 'جاري الإنشاء والتوزيع...';
 
           try {
-            const { data, error } = await supabase.rpc('admin_create_crm_user', {
-              p_username: username,
-              p_password: password,
-              p_gender: gender,
-              p_role: role
-            });
-
-            if (error) throw error;
+            const data = await manageAccount({action:'create',username,password,gender,role});
 
             if (data && data.success === false) {
               alert('⚠️ ' + data.message);
@@ -3004,9 +2868,12 @@
           }
         });
 
-        document.getElementById('btnLogout').addEventListener('click', function() {
+        document.getElementById('btnLogout').addEventListener('click', async function() {
           if (confirm('هل ترغب بالتأكيد في تسجيل الخروج؟')) {
+            const {error}=await supabase.auth.signOut();
+            if(error) return alert(error.message);
             localStorage.removeItem('crm_logged_user');
+            location.reload(); return;
             closeMonthlyFollowUpPopup();
             closeVipMonthlyFollowUpPopup();
             currentUser = null;
@@ -3071,28 +2938,15 @@
 
         document.getElementById('closeAdminHistoryBtn').addEventListener('click', () => { document.getElementById('adminHistoryModal').style.display = 'none'; });
 
-        document.getElementById('btnChangeAdminPass').addEventListener('click', async function() {
-          const currentPin = prompt('أدخل كلمة المرور الحالية للأدمن للتأكيد:');
-          if (currentPin && currentPin.trim() === cloudUsers.admin.pass) {
-            const newPin = prompt('أدخل كلمة المرور الجديدة لحساب الأدمن:');
-            if (newPin && newPin.trim().length >= 3) {
-              if (await updateCloudPassword('pass_admin', newPin.trim())) {
-                logActivity('أمان وكلمات سر', 'admin', '-', 'تم تحديث كلمة مرور الأدمن');
-                alert('تم تحديث كلمة مرور الأدمن بنجاح 🔒');
-              }
-            }
-          } else if (currentPin !== null) {
-            alert('كلمة المرور الحالية غير صحيحة.');
-          }
+        document.getElementById('btnChangeAdminPass').addEventListener('click', async function(){
+          const password=prompt('كلمة المرور الجديدة لحسابك (10 خانات على الأقل):');
+          if(password===null)return;
+          if(password.length<10)return alert('10 خانات على الأقل');
+          try{await manageAccount({action:'password',id:currentUser.id,password});alert('تم تغيير كلمة المرور');}catch(e){alert(e.message);}
         });
+        document.getElementById('btnSaveVipUser')?.addEventListener('click',()=>alert('أضف حساب VIP من نموذج إضافة اليوزرات بالأعلى.'));
 
-        document.getElementById('btnSaveVipUser')?.addEventListener('click', async function() {
-          const adminCheck = prompt('أدخل كلمة مرور الأدمن لتأكيد حفظ حساب VIP:');
-          if (adminCheck && adminCheck.trim() === cloudUsers.admin.pass) await saveVipUserSettings();
-          else if (adminCheck !== null) alert('كلمة مرور الأدمن غير صحيحة.');
-        });
-
-        document.getElementById('logSearchInput').addEventListener('input', renderAdminLogsTable);
+      document.getElementById('logSearchInput').addEventListener('input', renderAdminLogsTable);
         document.getElementById('logActionFilter').addEventListener('change', renderAdminLogsTable);
         document.getElementById('logEmployeeFilter').addEventListener('change', renderAdminLogsTable);
 
@@ -3188,7 +3042,7 @@
             }
           }
 
-          let assignedUser = document.getElementById('clientEmployeeSelect').value;
+          let assignedUser = currentUser?.role==='agent' ? currentUser.username : document.getElementById('clientEmployeeSelect').value;
           if (!assignedUser) {
             assignedUser = (currentUser && currentUser.role === 'agent') ? currentUser.username : getAutoAssignedUsername(categoryVal);
           }
