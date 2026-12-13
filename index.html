@@ -527,7 +527,7 @@
               <th class="p-3.5">#</th>
               <th class="p-3.5">اسم العميل</th>
               <th class="p-3.5">رقم الهاتف (كامل)</th>
-              <th class="p-3.5">المبلغ</th>
+              <th class="p-3.5">إجمالي المدفوع</th>
               <th class="p-3.5">الفئة</th>
               <th class="p-3.5">القسم</th>
               <th class="p-3.5">حالة التواصل</th>
@@ -719,9 +719,15 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">المبلغ المدفوع (ج.م)</label>
-          <input type="number" id="vipClientAmount" required min="0" step="any" value="0" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">مبلغ أول دفعة (ج.م)</label>
+            <input type="number" id="vipClientAmount" required min="0" step="0.01" value="0" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">شهر أول دفعة</label>
+            <input type="month" id="vipClientPaymentMonth" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm outline-none focus:border-amber-500 bg-white">
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t">
@@ -729,6 +735,61 @@
           <button type="submit" id="saveVipClientBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer">💾 حفظ العميل</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: إضافة دفعة شهرية لعميل VIP -->
+  <div id="vipPaymentModal" class="fixed inset-0 bg-black/60 items-center justify-center p-4 z-[70]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <div>
+          <h3 class="font-extrabold text-amber-950">💰 إضافة دفعة شهرية</h3>
+          <p id="vipPaymentClientLabel" class="text-xs text-gray-500 mt-1"></p>
+        </div>
+        <button type="button" id="closeVipPaymentModalBtn" class="text-gray-400 text-xl font-bold">✕</button>
+      </div>
+      <form id="vipPaymentForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">الشهر</label>
+          <input type="month" id="vipPaymentMonth" required class="w-full border border-gray-200 rounded-xl p-2.5 text-sm bg-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">المبلغ (ج.م)</label>
+          <input type="number" id="vipPaymentAmount" required min="0.01" step="0.01" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">ملاحظات (اختياري)</label>
+          <textarea id="vipPaymentNotes" rows="2" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm" placeholder="مثال: تحويل بنكي / دفعة ثانية"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 border-t pt-3">
+          <button type="button" id="cancelVipPaymentModalBtn" class="px-4 py-2 border rounded-xl text-xs font-bold">إلغاء</button>
+          <button type="submit" id="saveVipPaymentBtn" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">حفظ الدفعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: سجل دفعات عميل VIP -->
+  <div id="vipPaymentHistoryModal" class="fixed inset-0 bg-black/60 items-center justify-center p-4 z-[70]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 mb-3">
+        <div>
+          <h3 class="font-extrabold text-amber-950">📋 سجل الدفعات الشهرية</h3>
+          <p id="vipPaymentHistoryClientLabel" class="text-xs text-gray-500 mt-1"></p>
+        </div>
+        <button type="button" id="closeVipPaymentHistoryModalBtn" class="text-gray-400 text-xl font-bold">✕</button>
+      </div>
+      <div class="flex items-center justify-between bg-amber-50 border border-amber-100 rounded-xl p-3 mb-3">
+        <span class="text-xs font-bold text-amber-900">إجمالي الدفعات المسجلة</span>
+        <strong id="vipPaymentHistoryTotal" class="text-lg text-amber-900">0 ج.م</strong>
+      </div>
+      <div class="overflow-auto border rounded-xl flex-1">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-gray-100 sticky top-0"><tr><th class="p-3">الشهر</th><th class="p-3">المبلغ</th><th class="p-3">تاريخ التسجيل</th><th class="p-3">الملاحظات</th><th class="p-3">بواسطة</th></tr></thead>
+          <tbody id="vipPaymentHistoryBody" class="divide-y"></tbody>
+        </table>
+        <div id="vipPaymentHistoryEmpty" class="text-center text-gray-400 py-8" style="display:none;">لا توجد دفعات مسجلة لهذا العميل.</div>
+      </div>
     </div>
   </div>
 
@@ -773,14 +834,15 @@
             <input type="text" id="newCrmUsername" required placeholder="اليوزر (مثال: user1)" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
             <input type="password" minlength="10" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
             <select id="newCrmGender" required class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
-              <option value="">-- اختر القسم (رجال / سيدات) --</option>
+              <option value="">-- اختر القسم (رجال / سيدات / VIP) --</option>
               <option value="male">رجال (القسم الرجالي)</option>
               <option value="female">سيدات (قسم السيدات)</option>
+              <option value="vip">⭐ قسم VIP</option>
             </select>
             <select id="newCrmRole" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
               <option value="agent">موظف (يستلم حصة أرقام)</option>
               <option value="admin">مدير نظام (Admin)</option>
-              <option value="vip">موظف VIP</option>
+              <option value="vip" disabled>موظف VIP (يُحدد تلقائيًا عند اختيار قسم VIP)</option>
             </select>
             <input type="number" id="newCrmQuota" min="0" max="2147483647" step="1" placeholder="الحصة (فارغة = تلقائي)" title="عدد العملاء المسندين، اتركها فارغة للتوزيع التلقائي" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
             <button type="submit" id="btnSubmitNewCrmUser" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-sm transition cursor-pointer">
@@ -857,7 +919,7 @@
         </div>
 
         <!-- Filters for Logs -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
           <input type="text" id="logSearchInput" placeholder="بحث في السجل (اليوزر، العميل، التفاصيل)..." class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
           
           <select id="logActionFilter" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
@@ -872,11 +934,19 @@
             <option value="إدارة اليوزرات">إدارة اليوزرات</option>
             <option value="أمان وكلمات سر">أمان وكلمات سر</option>
             <option value="تسجيل دخول">تسجيل دخول</option>
+            <option value="VIP إضافة عميل">VIP إضافة عميل</option>
+            <option value="VIP تعديل بيانات">VIP تعديل بيانات</option>
+            <option value="VIP استيراد شيت">VIP استيراد شيت</option>
+            <option value="VIP دفعة شهرية">VIP دفعة شهرية</option>
+            <option value="VIP واتساب">VIP واتساب</option>
+            <option value="VIP حذف متعدد">VIP حذف متعدد</option>
           </select>
 
           <select id="logEmployeeFilter" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
             <option value="">كل اليوزرات</option>
           </select>
+          <input type="date" id="logDateFrom" title="من تاريخ" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
+          <input type="date" id="logDateTo" title="إلى تاريخ" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
         </div>
 
         <!-- Logs Table -->
@@ -1119,6 +1189,8 @@
       let currentUser = null;
       let clients = [];
       let vipClients = [];
+      let vipPayments = [];
+      let activeVipPaymentClientId = null;
       let activityLogs = [];
       let selectedIds = new Set();
       let selectedVipIds = new Set();
@@ -1286,7 +1358,7 @@
       </td>
 
       <td class="p-2.5">
-        ${u.gender === 'female' ? 'سيدات' : 'رجال'}
+        ${u.role === 'vip' ? '⭐ VIP' : (u.gender === 'female' ? 'سيدات' : 'رجال')}
       </td>
 
       <td class="p-2.5">
@@ -1309,8 +1381,8 @@
 
       <td class="p-2.5">
 
-        <div class="font-extrabold text-emerald-700">
-          ${assigned.length.toLocaleString('ar-EG')} عميل
+        <div class="font-extrabold ${u.role === 'vip' ? 'text-amber-700' : 'text-emerald-700'}">
+          ${u.role === 'vip' ? '⭐ صلاحية دخول قسم VIP' : `${assigned.length.toLocaleString('ar-EG')} عميل`}
         </div>
 
         ${u.role === 'agent' ? `
@@ -1590,12 +1662,13 @@
         return data;
       }
       async function loadAuthenticatedProfile() {
-        const {data:{user},error} = await supabase.auth.getUser();
-        if(error || !user) return null;
-        const {data,error:profileError}=await supabase.from('crm_users')
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!user) return null;
+        const { data, error: profileError } = await supabase.from('crm_users')
           .select('id,username,gender,role,is_active,auth_user_id')
-          .eq('auth_user_id',user.id).eq('is_active',true).maybeSingle();
-        if(profileError) throw profileError;
+          .eq('auth_user_id', user.id).eq('is_active', true).maybeSingle();
+        if (profileError) throw profileError;
         return data || null;
       }
 
@@ -1713,37 +1786,83 @@
       async function logActivity(actionType, userTag, clientName, details) {
         const logEntry = {
           action_type: actionType,
-          employee: currentUser ? currentUser.username : 'system',
+          employee: userTag || (currentUser ? currentUser.username : 'system'),
           client_name: clientName || '-',
           details: details || '',
-          timestamp: getCurrentFormattedTimestamp()
+          timestamp: getCurrentFormattedTimestamp(),
+          created_at: new Date().toISOString()
         };
-
-        if (supabase) {
-          try {
-            await supabase.from('activity_logs').insert([logEntry]);
-          } catch (e) {
-            console.error("Log error:", e);
-          }
+        if (!supabase) return;
+        try {
+          const { error } = await supabase.from('activity_logs').insert([logEntry]);
+          if (error) throw error;
+        } catch (e) {
+          console.error('Log error:', e);
         }
       }
 
       async function fetchActivityLogs() {
         if (!supabase) return;
         try {
-          const { data, error } = await supabase
-            .from('activity_logs')
-            .select('*')
-            .order('id', { ascending: false })
-            .limit(500);
-
-          if (!error && data) {
-            activityLogs = data;
-            renderAdminLogsTable();
+          const allLogs = [];
+          let from = 0;
+          const batchSize = 1000;
+          while (true) {
+            const { data, error } = await supabase.from('activity_logs')
+              .select('*').order('id', { ascending: false }).range(from, from + batchSize - 1);
+            if (error) throw error;
+            if (data && data.length) allLogs.push(...data);
+            if (!data || data.length < batchSize) break;
+            from += batchSize;
           }
+          activityLogs = allLogs;
+          renderAdminLogsTable();
         } catch (e) {
-          console.error("Fetch logs error:", e);
+          console.error('Fetch logs error:', e);
+          alert('تعذر تحميل سجل الحركات: ' + (e.message || e));
         }
+      }
+
+      function parseActivityDate(log) {
+        if (log && log.created_at) {
+          const d = new Date(log.created_at);
+          if (!Number.isNaN(d.getTime())) return d;
+        }
+        const raw = normalizeDateDigits(log && log.timestamp || '');
+        const match = raw.match(/(\d{1,2})\s+([^\s،]+)\s+(\d{4})(?:،?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(ص|م|AM|PM)?)?/i);
+        if (!match) return null;
+        const monthNames = {'يناير':0,'فبراير':1,'مارس':2,'أبريل':3,'ابريل':3,'مايو':4,'يونيو':5,'يوليو':6,'أغسطس':7,'اغسطس':7,'سبتمبر':8,'أكتوبر':9,'اكتوبر':9,'نوفمبر':10,'ديسمبر':11};
+        const month = monthNames[match[2]];
+        if (month === undefined) return null;
+        let hour = Number(match[4] || 0);
+        const marker = match[7] || '';
+        if ((marker === 'م' || marker.toUpperCase() === 'PM') && hour < 12) hour += 12;
+        if ((marker === 'ص' || marker.toUpperCase() === 'AM') && hour === 12) hour = 0;
+        const d = new Date(Number(match[3]), month, Number(match[1]), hour, Number(match[5] || 0), Number(match[6] || 0));
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+
+      function getActivityDateKey(log) {
+        const d = parseActivityDate(log);
+        if (!d) return '';
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+
+      function getFilteredActivityLogs() {
+        const search = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+        const actionFilter = document.getElementById('logActionFilter')?.value || '';
+        const empFilter = document.getElementById('logEmployeeFilter')?.value || '';
+        const fromDate = document.getElementById('logDateFrom')?.value || '';
+        const toDate = document.getElementById('logDateTo')?.value || '';
+        return activityLogs.filter(log => {
+          if (actionFilter && log.action_type !== actionFilter) return false;
+          if (empFilter && log.employee !== empFilter) return false;
+          const day = getActivityDateKey(log);
+          if (fromDate && (!day || day < fromDate)) return false;
+          if (toDate && (!day || day > toDate)) return false;
+          if (search && ![log.employee, log.client_name, log.details, log.action_type].some(v => String(v || '').toLowerCase().includes(search))) return false;
+          return true;
+        });
       }
 
       function calculateTier(amount) {
@@ -1977,12 +2096,44 @@
         supportFilter.value = supportValues.includes(currentSupport) ? currentSupport : '';
       }
 
+      function getVipPaymentsForClient(clientId) {
+        return vipPayments.filter(p => String(p.vip_client_id) === String(clientId));
+      }
+
+      function getVipClientTotalPaid(client) {
+        const payments = getVipPaymentsForClient(client.id);
+        if (payments.length) return payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+        return Number(client.amount) || 0; // قيمة قديمة لحين ترحيلها بالـ SQL
+      }
+
+      function formatVipPaymentMonth(value) {
+        if (!value) return '-';
+        const d = new Date(String(value).slice(0, 10) + 'T00:00:00');
+        return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+      }
+
+      async function fetchVipPaymentsFromCloud() {
+        if (!supabase || !canAccessVip()) return;
+        const allPayments = [];
+        let from = 0;
+        const batchSize = 1000;
+        while (true) {
+          const { data, error } = await supabase.from('vip_client_payments')
+            .select('*').order('payment_month', { ascending: false }).range(from, from + batchSize - 1);
+          if (error) throw error;
+          if (data && data.length) allPayments.push(...data);
+          if (!data || data.length < batchSize) break;
+          from += batchSize;
+        }
+        vipPayments = allPayments;
+      }
+
       function updateVipDashboard() {
         const totalEl = document.getElementById('vipTotalClients');
         const doneEl = document.getElementById('vipWhatsAppDone');
         const revenueEl = document.getElementById('vipTotalRevenue');
         const doneCount = vipClients.filter(c => getVipContactCount(c) > 0 || (String(c.whatsapp_status || '').includes('تم') && !String(c.whatsapp_status || '').includes('لم'))).length;
-        const revenue = vipClients.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+        const revenue = vipClients.reduce((sum, c) => sum + getVipClientTotalPaid(c), 0);
         if (totalEl) totalEl.innerText = vipClients.length.toLocaleString('ar-EG');
         if (doneEl) doneEl.innerText = doneCount.toLocaleString('ar-EG');
         if (revenueEl) revenueEl.innerText = `${revenue.toLocaleString('ar-EG')} ج.م`;
@@ -2077,8 +2228,9 @@
             <td class="p-3.5"><select class="vip-support-status border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold bg-white outline-none focus:border-amber-500" data-id="${escapeHtml(c.id)}">${supportOptions}</select></td>
             <td class="p-3.5">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-blue-700">${(parseFloat(c.amount) || 0).toLocaleString('ar-EG')} ج.م</span>
-                <button type="button" class="vip-edit-amount-btn text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-1 rounded-lg font-bold hover:bg-emerald-100" data-id="${escapeHtml(c.id)}">✏️ تعديل المبلغ</button>
+                <span class="font-extrabold text-blue-700">${getVipClientTotalPaid(c).toLocaleString('ar-EG')} ج.م</span>
+                <button type="button" class="vip-add-payment-btn text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-1 rounded-lg font-bold hover:bg-emerald-100" data-id="${escapeHtml(c.id)}">➕ دفعة شهرية</button>
+                <button type="button" class="vip-view-payments-btn text-[10px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-1 rounded-lg font-bold hover:bg-blue-100" data-id="${escapeHtml(c.id)}">📋 السجل</button>
               </div>
             </td>
             <td class="p-3.5 text-xs text-gray-500 font-semibold">${escapeHtml(c.date || '-')}</td>
@@ -2105,7 +2257,8 @@
         tbody.querySelectorAll('.vip-support-status').forEach(el => el.addEventListener('change', () => updateVipClientField(el.dataset.id, 'support_status', el.value)));
         tbody.querySelectorAll('.vip-edit-name-btn').forEach(el => el.addEventListener('click', () => editVipClientName(el.dataset.id)));
         tbody.querySelectorAll('.vip-edit-phone-btn').forEach(el => el.addEventListener('click', () => editVipClientPhone(el.dataset.id)));
-        tbody.querySelectorAll('.vip-edit-amount-btn').forEach(el => el.addEventListener('click', () => editVipClientAmount(el.dataset.id)));
+        tbody.querySelectorAll('.vip-add-payment-btn').forEach(el => el.addEventListener('click', () => openVipPaymentModal(el.dataset.id)));
+        tbody.querySelectorAll('.vip-view-payments-btn').forEach(el => el.addEventListener('click', () => openVipPaymentHistory(el.dataset.id)));
         tbody.querySelectorAll('.vip-delete-btn').forEach(el => el.addEventListener('click', () => deleteVipClient(el.dataset.id, el.dataset.name)));
         updateVipSelectionUI(data);
       }
@@ -2124,6 +2277,7 @@
           }
           const idSet = new Set(uniqueIds);
           vipClients = vipClients.filter(c => !idSet.has(String(c.id)));
+          vipPayments = vipPayments.filter(p => !idSet.has(String(p.vip_client_id)));
           uniqueIds.forEach(id => selectedVipIds.delete(id));
           updateVipDashboard(); refreshVipFilterOptions(); renderVipTable();
           logActivity('VIP حذف متعدد', currentUser.username, `${uniqueIds.length} سجل VIP`, activityLabel || `حذف ${uniqueIds.length} VIP`);
@@ -2149,6 +2303,7 @@
           vipClients.forEach(c => { if (idSet.has(String(c.id))) c.support_status = newStatus; });
           updateVipDashboard(); refreshVipFilterOptions(); renderVipTable();
           if (selectEl) selectEl.value = '';
+          await logActivity('VIP تعديل بيانات', currentUser?.username, `${ids.length} عميل VIP`, `تعديل حالة الدعم جماعيًا إلى: ${newStatus}`);
           alert('✅ تم التحديث بنجاح.');
         } catch (e) { alert('خطأ: ' + e.message); }
       }
@@ -2171,11 +2326,14 @@
         const oldClient = vipClients.find(c => String(c.id) === String(id));
         if (!oldClient) return;
         const oldValue = oldClient[field] || '';
+        const oldClientName = oldClient.name || 'بدون اسم';
         oldClient[field] = value;
         renderVipTable(); updateVipDashboard(); refreshVipFilterOptions();
         try {
           const { error } = await supabase.from('vip_clients').update({ [field]: value, updated_at: new Date().toISOString() }).eq('id', id);
           if (error) throw error;
+          const labels = { name: 'الاسم', phone: 'رقم الهاتف', whatsapp_status: 'حالة واتساب', support_status: 'حالة الدعم' };
+          await logActivity('VIP تعديل بيانات', currentUser?.username, oldClientName, `تعديل ${labels[field] || field}: ${oldValue || '-'} ← ${value}`);
         } catch (e) {
           oldClient[field] = oldValue;
           renderVipTable(); updateVipDashboard(); refreshVipFilterOptions();
@@ -2185,6 +2343,7 @@
 
       function openVipAddClientModal() {
         document.getElementById('vipClientForm')?.reset();
+        document.getElementById('vipClientPaymentMonth').value = new Date().toISOString().slice(0, 7);
         document.getElementById('vipClientModal').style.display = 'flex';
       }
       function closeVipAddClientModal() { document.getElementById('vipClientModal').style.display = 'none'; }
@@ -2196,14 +2355,24 @@
         const whatsappStatus = document.getElementById('vipClientWhatsAppStatus').value || 'لم يتم';
         const supportStatus = document.getElementById('vipClientSupportStatus').value || 'غير محدد';
         const amount = parseFloat(document.getElementById('vipClientAmount').value) || 0;
+        const paymentMonth = document.getElementById('vipClientPaymentMonth').value || new Date().toISOString().slice(0, 7);
         if (!name || !phone) return alert('أدخل الاسم ورقم الهاتف.');
         const { data, error } = await supabase.from('vip_clients').insert([{
           name, phone, whatsapp_status: whatsappStatus, support_status: supportStatus,
-          whatsapp_contact_count: 0, last_whatsapp_contact_at: null, amount, date: new Date().toISOString().split('T')[0]
+          whatsapp_contact_count: 0, last_whatsapp_contact_at: null, amount: 0, date: new Date().toISOString().split('T')[0]
         }]).select('*').single();
         if (error) return alert('خطأ: ' + error.message);
-        if (data) vipClients.unshift(data);
-        updateVipDashboard(); refreshVipFilterOptions(); renderVipTable(); closeVipAddClientModal();
+        if (amount > 0) {
+          const payment = { vip_client_id: data.id, payment_month: `${paymentMonth}-01`, amount, notes: 'أول دفعة عند إضافة العميل', created_by: currentUser?.username || 'system' };
+          const { error: paymentError } = await supabase.from('vip_client_payments').insert([payment]);
+          if (paymentError) {
+            await supabase.from('vip_clients').delete().eq('id', data.id);
+            return alert('تم إلغاء إضافة العميل لأن تسجيل الدفعة لم ينجح: ' + paymentError.message);
+          }
+        }
+        await logActivity('VIP إضافة عميل', currentUser?.username, name, `إضافة عميل VIP برقم ${phone}${amount > 0 ? `؛ دفعة ${amount} ج.م عن ${paymentMonth}` : ''}`);
+        await fetchVipClientsFromCloud();
+        closeVipAddClientModal();
       }
 
       async function editVipClientName(id) {
@@ -2218,11 +2387,57 @@
         const v = prompt('اكتب رقم الهاتف:', c.phone || '');
         if (v && v.trim()) await updateVipClientField(id, 'phone', normalizePhoneNumber(v));
       }
-      async function editVipClientAmount(id) {
-        const c = vipClients.find(x => String(x.id) === String(id));
-        if (!c) return;
-        const v = prompt('اكتب المبلغ:', String(c.amount || 0));
-        if (v !== null && !isNaN(parseFloat(v))) await updateVipClientField(id, 'amount', parseFloat(v));
+      function openVipPaymentModal(id) {
+        const client = vipClients.find(c => String(c.id) === String(id));
+        if (!client) return;
+        activeVipPaymentClientId = String(id);
+        document.getElementById('vipPaymentClientLabel').innerText = `${client.name || 'بدون اسم'} — ${client.phone || ''}`;
+        document.getElementById('vipPaymentMonth').value = new Date().toISOString().slice(0, 7);
+        document.getElementById('vipPaymentAmount').value = '';
+        document.getElementById('vipPaymentNotes').value = '';
+        document.getElementById('vipPaymentModal').style.display = 'flex';
+      }
+
+      function closeVipPaymentModal() {
+        document.getElementById('vipPaymentModal').style.display = 'none';
+        activeVipPaymentClientId = null;
+      }
+
+      async function saveVipPayment(event) {
+        if (event) event.preventDefault();
+        if (!activeVipPaymentClientId || !supabase || !canAccessVip()) return;
+        const client = vipClients.find(c => String(c.id) === activeVipPaymentClientId);
+        if (!client) return;
+        const month = document.getElementById('vipPaymentMonth').value;
+        const amount = Number(document.getElementById('vipPaymentAmount').value);
+        const notes = String(document.getElementById('vipPaymentNotes').value || '').trim();
+        if (!/^\d{4}-\d{2}$/.test(month)) return alert('اختر شهرًا صحيحًا.');
+        if (!Number.isFinite(amount) || amount <= 0) return alert('أدخل مبلغًا أكبر من صفر.');
+        const btn = document.getElementById('saveVipPaymentBtn');
+        btn.disabled = true;
+        try {
+          const payment = { vip_client_id: client.id, payment_month: `${month}-01`, amount, notes, created_by: currentUser?.username || 'system' };
+          const { data, error } = await supabase.from('vip_client_payments').insert([payment]).select('*').single();
+          if (error) throw error;
+          vipPayments.unshift(data);
+          await logActivity('VIP دفعة شهرية', currentUser?.username, client.name || 'بدون اسم', `إضافة دفعة ${amount.toLocaleString('ar-EG')} ج.م عن ${month}${notes ? `؛ ${notes}` : ''}`);
+          closeVipPaymentModal();
+          updateVipDashboard();
+          renderVipTable();
+        } catch (e) {
+          alert('تعذر حفظ الدفعة: ' + (e.message || e));
+        } finally { btn.disabled = false; }
+      }
+
+      function openVipPaymentHistory(id) {
+        const client = vipClients.find(c => String(c.id) === String(id));
+        if (!client) return;
+        const rows = getVipPaymentsForClient(id).slice().sort((a, b) => String(b.payment_month).localeCompare(String(a.payment_month)) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+        document.getElementById('vipPaymentHistoryClientLabel').innerText = `${client.name || 'بدون اسم'} — ${client.phone || ''}`;
+        document.getElementById('vipPaymentHistoryTotal').innerText = `${getVipClientTotalPaid(client).toLocaleString('ar-EG')} ج.م`;
+        document.getElementById('vipPaymentHistoryBody').innerHTML = rows.map(p => `<tr><td class="p-3">${escapeHtml(formatVipPaymentMonth(p.payment_month))}</td><td class="p-3 font-bold text-emerald-700">${(Number(p.amount)||0).toLocaleString('ar-EG')} ج.م</td><td class="p-3">${escapeHtml(p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '-')}</td><td class="p-3">${escapeHtml(p.notes || '-')}</td><td class="p-3">${escapeHtml(p.created_by || '-')}</td></tr>`).join('');
+        document.getElementById('vipPaymentHistoryEmpty').style.display = rows.length ? 'none' : 'block';
+        document.getElementById('vipPaymentHistoryModal').style.display = 'flex';
       }
       async function deleteVipClient(id, name) {
         if (!currentUser || currentUser.role !== 'admin') return;
@@ -2240,6 +2455,7 @@
             else hasMore = false;
           }
           vipClients = allData;
+          await fetchVipPaymentsFromCloud();
           document.getElementById('vipSyncStatus').innerText = `🟢 VIP متصل (${vipClients.length.toLocaleString('ar-EG')} عميل)`;
           updateVipDashboard(); refreshVipFilterOptions(); renderVipTable(); maybeShowVipMonthlyFollowUpPopup();
         } catch (e) {
@@ -2247,92 +2463,55 @@
         }
       }
 
-      let vipImportBusy = false;
       async function importVipFile(file) {
-        if (!file || !supabase || !canAccessVip() || vipImportBusy) return;
-        vipImportBusy = true;
-        const button = document.getElementById('btnVipImport');
-        if (button) button.disabled = true;
-        let imported = 0, duplicates = 0, invalid = 0;
-        try {
-          const wb = /\.csv$/i.test(file.name)
-            ? XLSX.read(await file.text(), {type:'string', raw:true})
-            : XLSX.read(await file.arrayBuffer(), {type:'array'});
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const data = XLSX.utils.sheet_to_json(sheet, {header:1, defval:'', raw:true, blankrows:false});
-          const text = v => String(v ?? '').replace(/[\uFEFF\u200e\u200f]/g,'').trim();
-          const key = v => text(v).toLowerCase().replace(/[أإآ]/g,'ا').replace(/\s+/g,' ');
-          const cleanPhone = v => {
-            let t = text(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-            if (!/^\+?[\d\s()-]+$/.test(t)) return '';
-            const n = normalizePhoneNumber(t);
-            return /^\d{10,15}$/.test(n) ? n : '';
-          };
-          const headers = ['الرقم','رقم الهاتف','رقم الهاتف (كامل)','الهاتف','رقم الموبايل','رقم التليفون','رقم الجوال','موبايل','phone','mobile','number','phone number','mobile number'].map(key);
-          const special = data.length && key(data[0][2]).includes('بحث بالرقم') && key(data[0][4]).includes('انتقال للرقم');
-          let phoneIndex = -1, headerIndex = -1, nameIndex = -1;
-          let waIndex = -1, supportIndex = -1, amountIndex = -1;
-          if (special) {
-            phoneIndex = 3; nameIndex = 2; headerIndex = 0;
-          } else {
-            for (let i=0; i<Math.min(data.length,20); i++) {
-              const h = data[i].map(key);
-              const j = h.findIndex(v=>headers.includes(v));
-              if (j < 0) continue;
-              phoneIndex=j; headerIndex=i;
-              nameIndex=h.findIndex(v=>['الاسم','اسم العميل','اسم العميلة','name','client name'].map(key).includes(v));
-              waIndex=h.findIndex(v=>['التواصل واتساب','التواصل واتس اب','حالة التواصل','whatsapp_status'].map(key).includes(v));
-              supportIndex=h.findIndex(v=>['حالة الدعم','support_status'].map(key).includes(v));
-              amountIndex=h.findIndex(v=>['المبلغ','amount'].map(key).includes(v));
-              break;
+        if (!file || !supabase || !canAccessVip()) return;
+        const reader = new FileReader();
+        reader.onload = async function(evt) {
+          try {
+            const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+            const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+            const todayStr = new Date().toISOString().split('T')[0];
+            const paymentMonth = todayStr.slice(0, 7);
+            const rows = json.map(r => ({
+              name: String(r['الاسم'] || r['اسم العميل'] || r['Name'] || r['name'] || '').trim() || 'بدون اسم',
+              phone: normalizePhoneNumber(r['الرقم'] || r['الهاتف'] || r['رقم الهاتف'] || r['رقم الموبايل'] || r['رقم التليفون'] || r['Phone'] || r['phone'] || r['Mobile'] || r['mobile'] || ''),
+              whatsapp_status: String(r['التواصل واتساب'] || r['حالة التواصل'] || 'لم يتم').trim(),
+              support_status: String(r['حالة الدعم'] || 'غير محدد').trim(),
+              whatsapp_contact_count: 0,
+              last_whatsapp_contact_at: null,
+              _initialAmount: parseFloat(String(r['المبلغ'] || r['Amount'] || 0).replace(/[^0-9.]/g, '')) || 0,
+              date: todayStr
+            })).filter(r => r.phone);
+            if (!rows.length) return alert('لم يتم العثور على أرقام هواتف صالحة في الشيت.');
+
+            let importedCount = 0;
+            let importedPayments = 0;
+            for (let i = 0; i < rows.length; i += 300) {
+              const chunk = rows.slice(i, i + 300);
+              const insertRows = chunk.map(({ _initialAmount, ...row }) => ({ ...row, amount: 0 }));
+              const { data, error } = await supabase.from('vip_clients').insert(insertRows).select('id');
+              if (error) throw error;
+              importedCount += (data || []).length;
+              const paymentRows = (data || []).map((record, index) => ({
+                vip_client_id: record.id,
+                payment_month: `${paymentMonth}-01`,
+                amount: Number(chunk[index]?._initialAmount || 0),
+                notes: 'دفعة أولية من استيراد الشيت',
+                created_by: currentUser?.username || 'system'
+              })).filter(p => p.amount > 0);
+              if (paymentRows.length) {
+                const { error: paymentError } = await supabase.from('vip_client_payments').insert(paymentRows);
+                if (paymentError) throw paymentError;
+                importedPayments += paymentRows.length;
+              }
             }
-            if (phoneIndex < 0 && data.length && data.every(r=>r.filter(v=>text(v)).length<=1)) {
-              phoneIndex=data.find(r=>r.some(v=>cleanPhone(v)))?.findIndex(v=>cleanPhone(v)) ?? -1;
-            }
-          }
-          if (phoneIndex < 0) throw new Error('لم يتم تحديد عمود الهاتف. استخدم عنوان الرقم أو Phone.');
-          const seen = new Set();
-          for (let offset=0;;offset+=500) {
-            const {data:existing,error}=await supabase.from('vip_clients').select('phone').order('id').range(offset,offset+499);
-            if(error) throw error;
-            existing.forEach(c=>{const n=cleanPhone(c.phone); if(n) seen.add(n);});
-            if(existing.length<500) break;
-          }
-          const rows=[];
-          const todayStr=new Date().toISOString().split('T')[0];
-          for(let i=headerIndex+1;i<data.length;i++){
-            const r=data[i];
-            if(special && key(r[3])==='الرقم') continue;
-            const phone=cleanPhone(r[phoneIndex]);
-            if(!phone){invalid++;continue;}
-            if(seen.has(phone)){duplicates++;continue;}
-            seen.add(phone);
-            rows.push({
-              name:text(r[nameIndex]) || 'بدون اسم',
-              phone,
-              whatsapp_status:text(r[waIndex]) || 'لم يتم',
-              support_status:text(r[supportIndex]) || 'غير محدد',
-              whatsapp_contact_count:0,
-              last_whatsapp_contact_at:null,
-              amount:parseFloat(text(r[amountIndex]).replace(/[^0-9.]/g,'')) || 0,
-              date:todayStr
-            });
-          }
-          for(let i=0;i<rows.length;i+=200){
-            const batch=rows.slice(i,i+200);
-            const {error}=await supabase.from('vip_clients').insert(batch);
-            if(error) throw error;
-            imported+=batch.length;
-          }
-          await fetchVipClientsFromCloud();
-          alert('انتهى استيراد VIP\nتمت إضافة: '+imported+'\nمكررة: '+duplicates+'\nصفوف دون رقم صالح: '+invalid);
-        } catch(e){
-          console.error('VIP import error:',e);
-          alert('خطأ في استيراد VIP: '+e.message+'\nتمت إضافة: '+imported);
-        } finally {
-          vipImportBusy=false;
-          if(button) button.disabled=false;
-        }
+            await logActivity('VIP استيراد شيت', currentUser?.username, `${importedCount} سجل VIP`, `استيراد ${importedCount} رقم من ملف ${file.name}; دفعات أولية مسجلة: ${importedPayments}`);
+            alert(`✅ تم استيراد ${importedCount} سجل VIP.
+تم تسجيل ${importedPayments} دفعة أولية عن شهر ${paymentMonth}.`);
+            await fetchVipClientsFromCloud();
+          } catch (e) { alert('خطأ في استيراد VIP: ' + (e.message || e)); }
+        };
+        reader.readAsArrayBuffer(file);
       }
 
       function exportVipClients() {
@@ -2340,7 +2519,7 @@
         if (!data.length) return alert('لا توجد بيانات VIP.');
         const ws = XLSX.utils.json_to_sheet(data.map(c => ({
           'الاسم': c.name || '', 'الرقم': c.phone || '', 'التواصل واتس اب': c.whatsapp_status || '',
-          'حالة الدعم': c.support_status || '', 'المبلغ': c.amount || 0, 'تاريخ الإضافة': c.date || ''
+          'حالة الدعم': c.support_status || '', 'إجمالي المدفوع': getVipClientTotalPaid(c), 'تاريخ الإضافة': c.date || ''
         })));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'VIP');
@@ -2455,6 +2634,19 @@
             .channel('crm_settings_sync')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'crm_settings' }, () => {
               fetchSettingsFromCloud();
+            })
+            .subscribe();
+
+          supabase
+            .channel('vip_payments_sync')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_client_payments' }, () => {
+              if (!vipCleanupActive && canAccessVip()) {
+                clearTimeout(vipRealtimeRefreshTimer);
+                vipRealtimeRefreshTimer = setTimeout(async () => {
+                  try { await fetchVipPaymentsFromCloud(); updateVipDashboard(); renderVipTable(); }
+                  catch (e) { console.warn('VIP payments realtime refresh failed:', e); }
+                }, 500);
+              }
             })
             .subscribe();
         } catch (e) {
@@ -2803,10 +2995,8 @@
             </td>
             <td class="p-3.5 text-xs font-mono text-indigo-700 font-bold">${escapeHtml(assignedUser)}</td>
             <td class="p-3.5 text-xs text-gray-400">${escapeHtml(c.date || '-')}</td>
-            <td class="p-3.5 text-xs max-w-[180px]" onclick="event.stopPropagation()">
-              <button type="button" data-id="${escapeHtml(c.id)}" title="${escapeHtml(c.notes || 'إضافة ملاحظة')}" class="notes-btn w-full max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap rounded-lg bg-blue-50 text-blue-700 px-2 py-2 cursor-pointer">
-                ${c.notes ? escapeHtml(c.notes) : '✏️ إضافة ملاحظة'}
-              </button>
+            <td class="p-3.5 text-xs text-gray-500 max-w-[180px] truncate" title="${escapeHtml(c.notes || '')}">
+              ${c.notes ? `<span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded">${escapeHtml(c.notes)}</span>` : '<span class="text-gray-300">-</span>'}
             </td>
             <td class="p-3.5 text-center" onclick="event.stopPropagation()">
               <div class="flex items-center justify-center gap-1.5">
@@ -2869,12 +3059,6 @@
               logActivity('تغيير حالة', currentUser ? currentUser.username : '-', targetClient ? targetClient.name : '-', `تم تغيير الحالة من [${oldStatus}] إلى [${newStatus}]`);
             }
           }
-        }));
-
-        tbody.querySelectorAll('.notes-btn').forEach(btn => btn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          const client = getActiveSectionClients().find(c => String(c.id) === this.dataset.id);
-          if (client) openClientNotesDialog(client);
         }));
 
         tbody.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', function() {
@@ -2963,53 +3147,6 @@
         document.getElementById('clientModal').style.display = 'flex';
       }
 
-      function openClientNotesDialog(client) {
-        if (!currentUser || !supabase) return;
-        const owner = String(currentUser.username || '').toLowerCase();
-        const allowed = c => currentUser && (currentUser.role === 'admin' ||
-          (currentUser.role === 'agent' && String(currentUser.username || '').toLowerCase() === owner &&
-            String(c.assigned_username || '').toLowerCase() === owner));
-        if (!allowed(client)) return;
-        if (document.getElementById('clientNotesDialog')) return;
-        const dialog = document.createElement('dialog');
-        dialog.id = 'clientNotesDialog';
-        dialog.dir = 'rtl';
-        dialog.style.cssText = 'margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:22px;background:white;color:#172033;box-shadow:0 15px 60px #0005;';
-        dialog.innerHTML = '<form><h3 style="font-weight:bold;font-size:18px;margin-bottom:12px">ملاحظات العميل</h3><p class="notes-title" style="margin-bottom:12px"></p><textarea aria-label="ملاحظات العميل" rows="6" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;resize:vertical"></textarea><p role="alert" style="color:#b91c1c;margin:8px 0"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="notes-cancel" style="padding:9px 16px;border:1px solid #cbd5e1;border-radius:8px">إلغاء</button><button type="submit" style="padding:9px 16px;background:#2563eb;color:white;border-radius:8px">حفظ الملاحظات</button></div></form>';
-        const field = dialog.querySelector('textarea');
-        const save = dialog.querySelector('[type=submit]');
-        const cancel = dialog.querySelector('.notes-cancel');
-        const errorEl = dialog.querySelector('[role=alert]');
-        dialog.querySelector('.notes-title').textContent = client.name || client.phone || '';
-        field.value = client.notes || '';
-        document.body.appendChild(dialog);
-        dialog.addEventListener('close',()=>dialog.remove());
-        dialog.addEventListener('cancel', e=>{if(save.disabled)e.preventDefault();});
-        cancel.addEventListener('click',()=>dialog.close());
-        dialog.querySelector('form').addEventListener('submit',async e=>{
-          e.preventDefault();
-          if(save.disabled)return;
-          const latest = getActiveSectionClients().find(c=>String(c.id)===String(client.id));
-          if(!latest || !allowed(latest)){errorEl.textContent='لم تعد لديك صلاحية تعديل هذا العميل.';return;}
-          save.disabled=true;cancel.disabled=true;errorEl.textContent='';
-          try{
-            const notes=field.value.trim();
-            let query=supabase.from('clients').update({notes}).eq('id',client.id);
-            if(currentUser.role==='agent')query=query.eq('assigned_username',latest.assigned_username);
-            const {data,error}=await query.select('id').maybeSingle();
-            if(error)throw error;
-            if(!data)throw new Error('لم يتم الحفظ؛ تحقق من صلاحيات الحساب.');
-            latest.notes=notes;
-            dialog.close();
-            renderTable(true);
-            await fetchClientsFromCloud(true);
-          }catch(err){errorEl.textContent='تعذر حفظ الملاحظات: '+err.message;}
-          finally{save.disabled=false;cancel.disabled=false;}
-        });
-        dialog.showModal();
-        field.focus();
-      }
-
       function openEditModal(client) {
         document.getElementById('editClientId').value = client.id;
         document.getElementById('editContactedAt').value = client.contacted_at || '';
@@ -3033,15 +3170,10 @@
       function renderAdminLogsTable() {
         const tbody = document.getElementById('adminLogsTableBody');
         const emptyEl = document.getElementById('emptyLogsState');
-        const search = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
-        const actionFilter = document.getElementById('logActionFilter').value;
-        const empFilter = document.getElementById('logEmployeeFilter').value;
-        if (!tbody) return;
-        tbody.innerHTML = '';
-
+        if (!tbody || !emptyEl) return;
         const empSelect = document.getElementById('logEmployeeFilter');
         const currentEmpVal = empSelect.value;
-        const usersInLogs = [...new Set(activityLogs.map(l => l.employee).filter(Boolean))];
+        const usersInLogs = [...new Set(activityLogs.map(l => l.employee).filter(Boolean))].sort();
         empSelect.innerHTML = '<option value="">كل اليوزرات</option>';
         usersInLogs.forEach(u => {
           const opt = document.createElement('option');
@@ -3050,24 +3182,14 @@
         });
         empSelect.value = currentEmpVal;
 
-        let filtered = [...activityLogs];
-        if (actionFilter) filtered = filtered.filter(l => l.action_type === actionFilter);
-        if (empFilter) filtered = filtered.filter(l => l.employee === empFilter);
-        if (search) {
-          filtered = filtered.filter(l => 
-            (l.employee || '').toLowerCase().includes(search) || 
-            (l.client_name || '').toLowerCase().includes(search) || 
-            (l.details || '').toLowerCase().includes(search) || 
-            (l.action_type || '').toLowerCase().includes(search)
-          );
-        }
-
+        const filtered = getFilteredActivityLogs();
+        tbody.innerHTML = '';
         emptyEl.style.display = filtered.length === 0 ? 'block' : 'none';
         filtered.forEach(log => {
           const tr = document.createElement('tr');
           tr.className = 'border-b border-gray-100 hover:bg-gray-50';
           tr.innerHTML = `
-            <td class="p-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">${escapeHtml(log.timestamp || '-')}</td>
+            <td class="p-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">${escapeHtml(log.timestamp || (log.created_at ? new Date(log.created_at).toLocaleString('ar-EG') : '-'))}</td>
             <td class="p-3 font-mono font-bold text-gray-800">${escapeHtml(log.employee || '-')}</td>
             <td class="p-3">${getActionBadge(log.action_type)}</td>
             <td class="p-3 font-semibold text-blue-700">${escapeHtml(log.client_name || '-')}</td>
@@ -3250,53 +3372,122 @@
         localStorage.removeItem('crm_logged_user');
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
           e.preventDefault();
-          const username=document.getElementById('loginUsername').value.trim().toLowerCase();
-          const password=document.getElementById('loginPassword').value;
-          const errorAlert=document.getElementById('loginErrorAlert');
-          const btn=document.getElementById('loginSubmitBtn');
-          btn.disabled=true; errorAlert.style.display='none';
+          const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+          const password = document.getElementById('loginPassword').value;
+          const errorAlert = document.getElementById('loginErrorAlert');
+          const btn = document.getElementById('loginSubmitBtn');
+          btn.disabled = true;
+          errorAlert.style.display = 'none';
+          let authSucceeded = false;
           try {
-            if(!supabase) throw new Error('تعذر الاتصال بالسحابة');
-            const {error}=await supabase.auth.signInWithPassword({email:username+'@crm.example.com',password});
-            if(error) throw error;
-            currentUser=await loadAuthenticatedProfile();
-            if(!currentUser) throw new Error('الحساب غير مربوط أو موقوف');
+            if (!supabase) throw new Error('تعذر الاتصال بالسحابة');
+            const { error } = await supabase.auth.signInWithPassword({ email: username + '@crm.example.com', password });
+            if (error) throw error;
+            authSucceeded = true;
+            currentUser = await loadAuthenticatedProfile();
+            if (!currentUser) {
+              await supabase.auth.signOut();
+              throw new Error('الحساب غير مربوط أو موقوف. راجع مدير النظام.');
+            }
             await fetchCrmUsersFromCloud();
             applyUserPermissions();
-            logActivity('تسجيل دخول',currentUser.username,'-','تم تسجيل الدخول');
-            document.getElementById('loginPassword').value='';
-          } catch(err) {
-            if(supabase) await supabase.auth.signOut();
-            currentUser=null; errorAlert.textContent='تعذر تسجيل الدخول: '+err.message; errorAlert.style.display='block';
-          } finally { btn.disabled=false; }
+            logActivity('تسجيل دخول', currentUser.username, '-', 'تم تسجيل الدخول');
+            document.getElementById('loginPassword').value = '';
+          } catch (err) {
+            // لا نلغي الجلسة عند خطأ شبكة عابر بعد نجاح المصادقة.
+            if (!authSucceeded) currentUser = null;
+            errorAlert.textContent = 'تعذر تسجيل الدخول: ' + (err.message || err);
+            errorAlert.style.display = 'block';
+          } finally { btn.disabled = false; }
         });
+
         try {
-          if(supabase) {
-            const {data:{session}}=await supabase.auth.getSession();
-            if(session) {
-              currentUser=await loadAuthenticatedProfile();
-              if(currentUser){await fetchCrmUsersFromCloud();applyUserPermissions();}
-              else await supabase.auth.signOut();
+          if (supabase) {
+            const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError) throw sessionError;
+            if (session) {
+              currentUser = await loadAuthenticatedProfile();
+              if (currentUser) {
+                await fetchCrmUsersFromCloud();
+                applyUserPermissions();
+              } else {
+                // الحساب غير مربوط أو موقوف فعليًا؛ لا يحدث هذا بسبب خطأ الشبكة لأن الخطأ يُرمى أعلاه.
+                await supabase.auth.signOut();
+              }
             }
             setupRealtimeListener();
-            let refreshing=false;
-            async function refreshSessionAndData(){
-              if(!currentUser||refreshing)return;
-              refreshing=true;
+            let refreshing = false;
+            async function refreshSessionAndData() {
+              if (!currentUser || refreshing) return;
+              refreshing = true;
               try {
-                const p=await loadAuthenticatedProfile();
-                if(!p){await supabase.auth.signOut();location.reload();return;}
-                if(p.role!==currentUser.role||p.gender!==currentUser.gender||p.username!==currentUser.username){location.reload();return;}
-                if(currentSection==='vip') await fetchVipClientsFromCloud();
+                const { data: { session: activeSession }, error: sessionCheckError } = await supabase.auth.getSession();
+                if (sessionCheckError) throw sessionCheckError;
+                if (!activeSession) {
+                  currentUser = null;
+                  document.getElementById('mainApp').style.display = 'none';
+                  document.getElementById('loginScreen').style.display = 'flex';
+                  return;
+                }
+                const profile = await loadAuthenticatedProfile();
+                if (!profile) {
+                  await supabase.auth.signOut();
+                  currentUser = null;
+                  document.getElementById('mainApp').style.display = 'none';
+                  document.getElementById('loginScreen').style.display = 'flex';
+                  const errorAlert = document.getElementById('loginErrorAlert');
+                  if (errorAlert) { errorAlert.textContent = 'تم إيقاف الحساب أو إلغاء ربطه. تواصل مع المدير.'; errorAlert.style.display = 'block'; }
+                  return;
+                }
+                const profileChanged = profile.role !== currentUser.role || profile.gender !== currentUser.gender || profile.username !== currentUser.username || profile.is_active !== currentUser.is_active;
+                currentUser = profile;
+                if (profileChanged) applyUserPermissions();
+                else if (currentSection === 'vip') await fetchVipClientsFromCloud();
                 else await fetchClientsFromCloud(true);
-              } catch(e){console.warn('Refresh error',e);}
-              finally{refreshing=false;}
+              } catch (e) {
+                // فشل الجلب المؤقت لا يعني انتهاء الجلسة؛ اترك الموظف داخل المنصة.
+                console.warn('Session/data refresh temporarily failed; keeping session active:', e);
+              } finally { refreshing = false; }
             }
-            setInterval(refreshSessionAndData,30000);
-            window.addEventListener('focus',refreshSessionAndData);
+            setInterval(refreshSessionAndData, 60000);
+            window.addEventListener('focus', refreshSessionAndData);
           }
-        } catch(e){console.warn(e); if(supabase) await supabase.auth.signOut();currentUser=null;}
+        } catch (e) {
+          // لا تستدعِ signOut هنا: قد يكون الخطأ انقطاع اتصال مؤقتًا.
+          console.warn('Startup/session check error:', e);
+        }
 
+
+      // اختيار قسم VIP يحدد صلاحية VIP تلقائيًا، ولا يدخل في توزيع أرقام الرجال أو السيدات.
+        const newCrmGenderSelect = document.getElementById('newCrmGender');
+        const newCrmRoleSelect = document.getElementById('newCrmRole');
+        const newCrmQuotaInput = document.getElementById('newCrmQuota');
+        const vipRoleOption = newCrmRoleSelect?.querySelector('option[value="vip"]');
+
+        function syncNewCrmRoleWithSection() {
+          const isVipSection = newCrmGenderSelect?.value === 'vip';
+          if (vipRoleOption) vipRoleOption.disabled = !isVipSection;
+
+          if (isVipSection) {
+            newCrmRoleSelect.value = 'vip';
+            newCrmRoleSelect.disabled = true;
+            if (newCrmQuotaInput) {
+              newCrmQuotaInput.value = '';
+              newCrmQuotaInput.disabled = true;
+              newCrmQuotaInput.placeholder = 'لا توجد حصة لقسم VIP';
+            }
+          } else {
+            newCrmRoleSelect.disabled = false;
+            if (newCrmRoleSelect.value === 'vip') newCrmRoleSelect.value = 'agent';
+            if (newCrmQuotaInput) {
+              newCrmQuotaInput.disabled = false;
+              newCrmQuotaInput.placeholder = 'الحصة (فارغة = تلقائي)';
+            }
+          }
+        }
+
+        newCrmGenderSelect?.addEventListener('change', syncNewCrmRoleWithSection);
+        syncNewCrmRoleWithSection();
 
       // إضافة يوزر جديد من داخل لوحة الأدمن + تقسيم الأرقام تلقائياً
         document.getElementById('createCrmUserForm').addEventListener('submit', async function(e) {
@@ -3305,19 +3496,22 @@
 
           const username = document.getElementById('newCrmUsername').value.trim().toLowerCase();
           const password = document.getElementById('newCrmPassword').value;
-          const gender = document.getElementById('newCrmGender').value;
-          const role = document.getElementById('newCrmRole').value || 'agent';
+          const selectedSection = newCrmGenderSelect.value;
+          // قاعدة البيانات ودالة إدارة الحسابات تستخدم gender male/female؛ حساب VIP يُحفظ داخليًا كـ male مع role=vip.
+          const isVipSection = selectedSection === 'vip';
+          const gender = isVipSection ? 'male' : selectedSection;
+          const role = isVipSection ? 'vip' : (newCrmRoleSelect.value || 'agent');
           const btn = document.getElementById('btnSubmitNewCrmUser');
 
-          if (!username || !password || !gender) {
-            return alert('يرجى إدخال اليوزر وكلمة المرور واختيار القسم (رجال / سيدات).');
+          if (!username || !password || !selectedSection) {
+            return alert('يرجى إدخال اليوزر وكلمة المرور واختيار القسم (رجال / سيدات / VIP).');
           }
 
           btn.disabled = true;
-          btn.innerText = 'جاري الإنشاء والتوزيع...';
+          btn.innerText = isVipSection ? 'جاري إنشاء حساب VIP...' : 'جاري الإنشاء والتوزيع...';
 
           try {
-            const rawQuota = document.getElementById('newCrmQuota').value.trim();
+            const rawQuota = newCrmQuotaInput.value.trim();
             const client_quota = role === 'agent' && rawQuota !== '' ? Number(rawQuota) : null;
             if (client_quota !== null && (!Number.isSafeInteger(client_quota) || client_quota < 0 || client_quota > 2147483647)) throw new Error('الحصة غير صحيحة');
             const data = await manageAccount({action:'create',username,password,gender,role,client_quota});
@@ -3325,11 +3519,13 @@
             if (data && data.success === false) {
               alert('⚠️ ' + data.message);
             } else {
-              logActivity('إدارة اليوزرات', currentUser.username, username, `تم إنشاء اليوزر (${username}) قسم (${gender === 'female' ? 'سيدات' : 'رجال'}) وتطبيق الحصة المحددة`);
+              const sectionLabel = isVipSection ? 'VIP' : (gender === 'female' ? 'سيدات' : 'رجال');
+              logActivity('إدارة اليوزرات', currentUser.username, username, `تم إنشاء اليوزر (${username}) في قسم (${sectionLabel})${isVipSection ? ' بصلاحية دخول VIP دون إسناد أرقام عادية' : ' وتطبيق الحصة المحددة'}`);
               document.getElementById('createCrmUserForm').reset();
+              syncNewCrmRoleWithSection();
               await fetchCrmUsersFromCloud();
               await fetchClientsFromCloud(true);
-              alert('✅ ' + (data?.message || 'تم إضافة اليوزر وتطبيق الحصة بنجاح'));
+              alert('✅ ' + (data?.message || (isVipSection ? 'تم إنشاء موظف VIP بنجاح. يمكنه تسجيل الدخول وسيظهر له قسم VIP فقط.' : 'تم إضافة اليوزر وتطبيق الحصة بنجاح')));
             }
           } catch (err) {
             alert('خطأ أثناء إنشاء اليوزر: ' + err.message);
@@ -3370,7 +3566,12 @@
         document.getElementById('vipSupportFilter')?.addEventListener('change', renderVipTable);
         document.getElementById('btnVipAddClient')?.addEventListener('click', openVipAddClientModal);
         document.getElementById('vipClientForm')?.addEventListener('submit', addVipClientManually);
+        document.getElementById('vipClientPaymentMonth').value = new Date().toISOString().slice(0, 7);
         document.getElementById('closeVipClientModalBtn')?.addEventListener('click', closeVipAddClientModal);
+        document.getElementById('vipPaymentForm')?.addEventListener('submit', saveVipPayment);
+        document.getElementById('closeVipPaymentModalBtn')?.addEventListener('click', closeVipPaymentModal);
+        document.getElementById('cancelVipPaymentModalBtn')?.addEventListener('click', closeVipPaymentModal);
+        document.getElementById('closeVipPaymentHistoryModalBtn')?.addEventListener('click', () => { document.getElementById('vipPaymentHistoryModal').style.display = 'none'; });
         document.getElementById('cancelVipClientModalBtn')?.addEventListener('click', closeVipAddClientModal);
         document.getElementById('btnVipImport')?.addEventListener('click', () => { if (canAccessVip()) document.getElementById('vipFileInput').click(); });
         document.getElementById('vipFileInput')?.addEventListener('change', async function(e) { if (e.target.files[0]) await importVipFile(e.target.files[0]); e.target.value = ''; });
@@ -3421,11 +3622,14 @@
       document.getElementById('logSearchInput').addEventListener('input', renderAdminLogsTable);
         document.getElementById('logActionFilter').addEventListener('change', renderAdminLogsTable);
         document.getElementById('logEmployeeFilter').addEventListener('change', renderAdminLogsTable);
+        document.getElementById('logDateFrom').addEventListener('change', renderAdminLogsTable);
+        document.getElementById('logDateTo').addEventListener('change', renderAdminLogsTable);
 
         document.getElementById('btnExportLogs').addEventListener('click', function() {
-          if (activityLogs.length === 0) return alert('لا توجد حركات مسجلة لتصديرها.');
-          const exportData = activityLogs.map(l => ({
-            'التوقيت والتاريخ': l.timestamp || '',
+          const filteredLogs = getFilteredActivityLogs();
+          if (!filteredLogs.length) return alert('لا توجد حركات مطابقة للفلاتر الحالية لتصديرها.');
+          const exportData = filteredLogs.map(l => ({
+            'التوقيت والتاريخ': l.timestamp || l.created_at || '',
             'اليوزر': l.employee || '',
             'نوع الحركة': l.action_type || '',
             'العميل المستهدف': l.client_name || '',
@@ -3434,7 +3638,7 @@
           const ws = XLSX.utils.json_to_sheet(exportData);
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, 'سجل_النشاطات');
-          XLSX.writeFile(wb, 'Admin_Audit_History.xlsx');
+          XLSX.writeFile(wb, 'Admin_Audit_History_Filtered.xlsx');
         });
 
         document.getElementById('tab-all').addEventListener('click', () => setTab('الكل', 'tab-all'));
