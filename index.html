@@ -337,7 +337,7 @@
           </div>
           <div class="mt-4">
             <div class="text-4xl md:text-5xl font-extrabold text-blue-600" id="heroMonthTotal">0</div>
-            <div class="text-xs text-gray-500 font-semibold mt-1">إجمالي عملاء هذا الشهر</div>
+            <div class="text-xs text-gray-500 font-semibold mt-1">إجمالي تواصلات هذا الشهر</div>
           </div>
         </div>
 
@@ -1651,15 +1651,57 @@
       async function fetchSettingsFromCloud() {}
       function renderAdminPassCards() {}
       async function manageAccount(payload) {
-        const {data,error} = await supabase.functions.invoke('crm-manage-users',{body:payload});
-        if(error) {
-          let msg=error.message;
-          try { const detail=await error.context.json(); if(detail.error) msg=detail.error; } catch(_) {}
-          throw new Error(msg);
+        const invokeManage = async (bodyPayload) => {
+          const { data, error } = await supabase.functions.invoke('crm-manage-users', { body: bodyPayload });
+          if (error) {
+            let msg = error.message || 'خطأ في الاتصال بالخادم';
+            try {
+              if (error.context && typeof error.context.json === 'function') {
+                const detail = await error.context.json();
+                if (detail?.error) msg = detail.error;
+                else if (detail?.message) msg = detail.message;
+              }
+            } catch (_) {}
+            throw new Error(msg);
+          }
+          if (!data?.success) throw new Error(data?.error || data?.message || 'لم يتم تنفيذ العملية');
+          return data;
+        };
+
+        try {
+          const data = await invokeManage(payload);
+          if (data?.warning) alert(data.warning);
+          return data;
+        } catch (err) {
+          // خطة بديلة تلقائية إذا كانت دالة Edge Function لا تقبل role='vip' مباشرة
+          if (payload?.action === 'create' && payload?.role === 'vip') {
+            const fallbackPayload = {
+              ...payload,
+              role: 'agent',
+              gender: 'male',
+              client_quota: 0
+            };
+            const created = await invokeManage(fallbackPayload);
+            const { error: updateRoleErr } = await supabase
+              .from('crm_users')
+              .update({ role: 'vip', client_quota: null, is_active: true })
+              .eq('username', payload.username);
+            if (updateRoleErr) {
+              throw new Error('تم إنشاء الحساب لكن تعذر تحويل صلاحيته إلى VIP: ' + updateRoleErr.message);
+            }
+            // فك أي إسناد عملاء عاديين تم بالخطأ لحساب VIP
+            await supabase
+              .from('clients')
+              .update({ assigned_username: null })
+              .eq('assigned_username', payload.username);
+            return {
+              ...created,
+              success: true,
+              message: 'تم إنشاء يوزر VIP بنجاح وربط صلاحيته بقسم VIP فقط.'
+            };
+          }
+          throw err;
         }
-        if(!data?.success) throw new Error(data?.error || 'لم يتم تنفيذ العملية');
-        if(data.warning) alert(data.warning);
-        return data;
       }
       async function loadAuthenticatedProfile() {
         const { data: { user }, error } = await supabase.auth.getUser();
@@ -2446,6 +2488,7 @@
 
       async function fetchVipClientsFromCloud() {
         if (!supabase || !canAccessVip()) return;
+        const noticeEl = document.getElementById('vipSetupNotice');
         try {
           let allData = []; let from = 0; let hasMore = true;
           while (hasMore) {
@@ -2456,10 +2499,16 @@
           }
           vipClients = allData;
           await fetchVipPaymentsFromCloud();
-          document.getElementById('vipSyncStatus').innerText = `🟢 VIP متصل (${vipClients.length.toLocaleString('ar-EG')} عميل)`;
+          if (noticeEl) { noticeEl.style.display = 'none'; noticeEl.innerText = ''; }
+          const syncEl = document.getElementById('vipSyncStatus');
+          if (syncEl) syncEl.innerText = `🟢 VIP متصل (${vipClients.length.toLocaleString('ar-EG')} عميل)`;
           updateVipDashboard(); refreshVipFilterOptions(); renderVipTable(); maybeShowVipMonthlyFollowUpPopup();
         } catch (e) {
           console.error('VIP fetch error:', e);
+          if (noticeEl) {
+            noticeEl.innerText = '⚠️ تعذر مزامنة بيانات VIP: ' + (e?.message || JSON.stringify(e));
+            noticeEl.style.display = 'block';
+          }
         }
       }
 
@@ -2600,44 +2649,87 @@
         }
       }
 
+      let realtimeChannels = [];
+      let globalSyncTimer = null;
+
+      async function syncAllAccessibleSections(preserveScroll = true) {
+        if (!supabase || !currentUser) return;
+        const tasks = [];
+        if (currentUser.role === 'admin') {
+          tasks.push(fetchCrmUsersFromCloud());
+        }
+        if (currentUser.role !== 'vip') {
+          tasks.push(fetchClientsFromCloud(preserveScroll));
+        }
+        if (canAccessVip() && !vipCleanupActive) {
+          tasks.push(fetchVipClientsFromCloud());
+        }
+        await Promise.allSettled(tasks);
+      }
+
+      function scheduleCrossSectionSync() {
+        clearTimeout(globalSyncTimer);
+        globalSyncTimer = setTimeout(() => {
+          syncAllAccessibleSections(true);
+        }, 400);
+      }
+
+      function teardownRealtimeListeners() {
+        if (!supabase || !realtimeChannels.length) return;
+        realtimeChannels.forEach(ch => {
+          try { supabase.removeChannel(ch); } catch (_) {}
+        });
+        realtimeChannels = [];
+      }
+
       function setupRealtimeListener() {
         if (!supabase) return;
+        teardownRealtimeListeners();
         try {
-          supabase
+          const handleStatus = (status) => {
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              setTimeout(() => setupRealtimeListener(), 3000);
+            }
+          };
+
+          const chClients = supabase
             .channel('clients_db_changes_timestamped')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, () => {
               clearTimeout(clientRealtimeRefreshTimer);
-              clientRealtimeRefreshTimer = setTimeout(() => { if (currentUser && currentUser.role !== 'vip' && currentSection !== 'vip') fetchClientsFromCloud(true); }, 500);
+              clientRealtimeRefreshTimer = setTimeout(() => {
+                if (currentUser && currentUser.role !== 'vip') {
+                  fetchClientsFromCloud(true);
+                }
+              }, 350);
             })
-            .subscribe();
+            .subscribe(handleStatus);
 
-          supabase
+          const chUsers = supabase
             .channel('crm_users_changes_sync')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'crm_users' }, () => {
-              fetchCrmUsersFromCloud();
-              if (currentUser && currentUser.role !== 'vip') fetchClientsFromCloud(true);
+              scheduleCrossSectionSync();
             })
-            .subscribe();
+            .subscribe(handleStatus);
 
-          supabase
+          const chVip = supabase
             .channel('vip_clients_db_changes')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_clients' }, () => {
               if (!canAccessVip() || vipCleanupActive) return;
               clearTimeout(vipRealtimeRefreshTimer);
               vipRealtimeRefreshTimer = setTimeout(() => {
                 if (!vipCleanupActive && canAccessVip()) fetchVipClientsFromCloud();
-              }, 450);
+              }, 350);
             })
-            .subscribe();
+            .subscribe(handleStatus);
 
-          supabase
+          const chSettings = supabase
             .channel('crm_settings_sync')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'crm_settings' }, () => {
               fetchSettingsFromCloud();
             })
-            .subscribe();
+            .subscribe(handleStatus);
 
-          supabase
+          const chVipPayments = supabase
             .channel('vip_payments_sync')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_client_payments' }, () => {
               if (!vipCleanupActive && canAccessVip()) {
@@ -2645,10 +2737,22 @@
                 vipRealtimeRefreshTimer = setTimeout(async () => {
                   try { await fetchVipPaymentsFromCloud(); updateVipDashboard(); renderVipTable(); }
                   catch (e) { console.warn('VIP payments realtime refresh failed:', e); }
-                }, 500);
+                }, 350);
               }
             })
-            .subscribe();
+            .subscribe(handleStatus);
+
+          const chLogs = supabase
+            .channel('activity_logs_sync')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_logs' }, () => {
+              const modal = document.getElementById('adminHistoryModal');
+              if (modal && modal.style.display === 'flex' && currentUser?.role === 'admin') {
+                fetchActivityLogs();
+              }
+            })
+            .subscribe(handleStatus);
+
+          realtimeChannels = [chClients, chUsers, chVip, chSettings, chVipPayments, chLogs];
         } catch (e) {
           console.warn("Realtime error:", e);
         }
@@ -2799,33 +2903,52 @@
         return sectionList;
       }
 
+      function isDateInYearMonth(val, targetYM) {
+        if (!val) return false;
+        const raw = normalizeDateDigits(String(val));
+        if (raw.startsWith(targetYM)) return true;
+        const parsed = parseContactedAt(raw);
+        if (!parsed) return false;
+        const ym = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+        return ym === targetYM;
+      }
+
       function updateDashboardStats() {
         const activeClients = getActiveSectionClients();
         const now = new Date();
         const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-        const currentMonthClients = activeClients.filter(c => (c.date || '').startsWith(currentYearMonth));
+        const currentMonthClients = activeClients.filter(c => isDateInYearMonth(c.date, currentYearMonth));
         const currentMonthTotal = currentMonthClients.length;
 
         let monthDoneCount = 0, monthNoAnswerCount = 0, monthPendingCount = 0, monthReminderCount = 0;
 
         for (let i = 0; i < currentMonthClients.length; i++) {
           const c = currentMonthClients[i];
-          if (isContactDoneStatus(c.status)) monthDoneCount++;
+          if (isContactDoneStatus(c.status) || getStandardContactCount(c) > 0) monthDoneCount++;
           else if (c.status === 'لم يرد') monthNoAnswerCount++;
           else if (c.status === 'تذكير') monthReminderCount++;
           else monthPendingCount++;
         }
 
-        document.getElementById('heroMonthTotal').innerText = currentMonthTotal.toLocaleString('ar-EG');
-        document.getElementById('pillDone').innerText = monthDoneCount.toLocaleString('ar-EG');
+        const monthContactedTotal = activeClients.filter(c => {
+          const contactedDone = isContactDoneStatus(c.status) || getStandardContactCount(c) > 0;
+          if (!contactedDone) return false;
+          return isDateInYearMonth(c.contacted_at, currentYearMonth) || isDateInYearMonth(c.date, currentYearMonth);
+        }).length;
+
+        const finalMonthContacts = Math.max(monthDoneCount, monthContactedTotal);
+
+        document.getElementById('heroMonthTotal').innerText = finalMonthContacts.toLocaleString('ar-EG');
+        document.getElementById('pillDone').innerText = finalMonthContacts.toLocaleString('ar-EG');
         document.getElementById('pillNoAnswer').innerText = monthNoAnswerCount.toLocaleString('ar-EG');
         document.getElementById('pillPending').innerText = monthPendingCount.toLocaleString('ar-EG');
         document.getElementById('pillReminder').innerText = monthReminderCount.toLocaleString('ar-EG');
 
-        const successRate = currentMonthTotal > 0 ? Math.round((monthDoneCount / currentMonthTotal) * 100) : 0;
+        const denominator = Math.max(currentMonthTotal, finalMonthContacts);
+        const successRate = denominator > 0 ? Math.round((finalMonthContacts / denominator) * 100) : 0;
         document.getElementById('heroSuccessRate').innerText = `${successRate}%`;
-        document.getElementById('heroSuccessDetails').innerText = `تم التواصل مع ${monthDoneCount.toLocaleString('ar-EG')} من ${currentMonthTotal.toLocaleString('ar-EG')} عميل هذا الشهر`;
+        document.getElementById('heroSuccessDetails').innerText = `تم التواصل مع ${finalMonthContacts.toLocaleString('ar-EG')} عميل هذا الشهر (جدد الشهر: ${currentMonthTotal.toLocaleString('ar-EG')})`;
         document.getElementById('progressRing').style.background = `conic-gradient(#10b981 ${(successRate / 100) * 360}deg, #e2e8f0 0deg)`;
 
         let doneCount = 0, pendingCount = 0, followUpCount = 0, totalRevenue = 0;
@@ -3316,6 +3439,7 @@
         updateAmountFilterOptions();
         renderTable(false);
         updateBulkActionBar();
+        fetchClientsFromCloud(true);
       }
 
       function applyUserPermissions() {
@@ -3442,15 +3566,26 @@
                 const profileChanged = profile.role !== currentUser.role || profile.gender !== currentUser.gender || profile.username !== currentUser.username || profile.is_active !== currentUser.is_active;
                 currentUser = profile;
                 if (profileChanged) applyUserPermissions();
-                else if (currentSection === 'vip') await fetchVipClientsFromCloud();
-                else await fetchClientsFromCloud(true);
+                else await syncAllAccessibleSections(true);
               } catch (e) {
                 // فشل الجلب المؤقت لا يعني انتهاء الجلسة؛ اترك الموظف داخل المنصة.
                 console.warn('Session/data refresh temporarily failed; keeping session active:', e);
               } finally { refreshing = false; }
             }
-            setInterval(refreshSessionAndData, 60000);
+            setInterval(refreshSessionAndData, 30000);
             window.addEventListener('focus', refreshSessionAndData);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                setupRealtimeListener();
+                refreshSessionAndData();
+              }
+            });
+            window.addEventListener('pageshow', (event) => {
+              if (event.persisted) {
+                setupRealtimeListener();
+                refreshSessionAndData();
+              }
+            });
           }
         } catch (e) {
           // لا تستدعِ signOut هنا: قد يكون الخطأ انقطاع اتصال مؤقتًا.
