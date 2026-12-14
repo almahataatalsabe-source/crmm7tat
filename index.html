@@ -1960,7 +1960,8 @@
       }
 
       function isContactDoneStatus(status) {
-        return status === 'تم' || status === 'متابعة';
+        const s = String(status || '').trim();
+        return s === 'تم' || s === 'متابعة' || s === 'تم التواصل' || s === 'تمت المتابعة';
       }
 
       function getStandardContactBadge(client) {
@@ -2590,8 +2591,16 @@
       }
 
       // ================= جلب العملاء الأساسيين =================
+      let isFetchingClients = false;
+      let pendingClientsRefresh = false;
+
       async function fetchClientsFromCloud(preserveScroll = true) {
         if (!supabase) return;
+        if (isFetchingClients) {
+          pendingClientsRefresh = true;
+          return;
+        }
+        isFetchingClients = true;
         const currentScroll = preserveScroll ? window.scrollY : 0;
         const statusEl = document.getElementById('syncStatus');
         try {
@@ -2645,6 +2654,12 @@
           if (statusEl) {
             statusEl.innerText = '🔴 تعذر الاتصال بالسحابة: ' + err.message;
             statusEl.className = 'text-[11px] bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full font-semibold mr-2';
+          }
+        } finally {
+          isFetchingClients = false;
+          if (pendingClientsRefresh) {
+            pendingClientsRefresh = false;
+            setTimeout(() => fetchClientsFromCloud(true), 150);
           }
         }
       }
@@ -2769,14 +2784,52 @@
       function parseContactedAt(value) {
         if (value === null || value === undefined || value === '') return null;
         if (value instanceof Date && !isNaN(value.getTime())) return new Date(value.getTime());
-        const raw = normalizeDateDigits(value).replace(/،/g, ',');
+        const raw = normalizeDateDigits(value).replace(/،/g, ',').trim();
         if (!raw) return null;
-        const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+
+        // 1. صيغة ISO أو YYYY/MM/DD مثل 2026-12-14 أو 2026/12/14
+        const isoMatch = raw.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[T\s,](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
         if (isoMatch) {
           return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]), Number(isoMatch[4] || 0), Number(isoMatch[5] || 0), Number(isoMatch[6] || 0));
         }
+
+        // 2. الصيغة العربية مثل "14 ديسمبر 2026, 11:29:00 م" أو "ديسمبر 14, 2026"
+        const monthNames = {
+          'يناير': 0, 'فبراير': 1, 'مارس': 2, 'أبريل': 3, 'ابريل': 3,
+          'مايو': 4, 'يونيو': 5, 'يوليو': 6, 'أغسطس': 7, 'اغسطس': 7,
+          'سبتمبر': 8, 'أكتوبر': 9, 'اكتوبر': 9, 'نوفمبر': 10, 'ديسمبر': 11,
+          'jan': 0, 'january': 0, 'feb': 1, 'february': 1, 'mar': 2, 'march': 2,
+          'apr': 3, 'april': 3, 'may': 4, 'jun': 5, 'june': 5, 'jul': 6, 'july': 6,
+          'aug': 7, 'august': 7, 'sep': 8, 'september': 8, 'oct': 9, 'october': 9,
+          'nov': 10, 'november': 10, 'dec': 11, 'december': 11
+        };
+        const arabicMatch = raw.match(/(\d{1,2})\s+([^\s,،\d]+)\s+(\d{4})(?:,?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(ص|م|AM|PM)?)?/i);
+        if (arabicMatch) {
+          const mKey = arabicMatch[2].trim().toLowerCase();
+          if (monthNames[mKey] !== undefined) {
+            let hour = Number(arabicMatch[4] || 0);
+            const marker = (arabicMatch[7] || '').toUpperCase();
+            if ((marker === 'م' || marker === 'PM') && hour < 12) hour += 12;
+            if ((marker === 'ص' || marker === 'AM') && hour === 12) hour = 0;
+            const d = new Date(Number(arabicMatch[3]), monthNames[mKey], Number(arabicMatch[1]), hour, Number(arabicMatch[5] || 0), Number(arabicMatch[6] || 0));
+            if (!isNaN(d.getTime())) return d;
+          }
+        }
+
+        // 3. صيغة رقمية DD/MM/YYYY أو MM/DD/YYYY
         const numericMatch = raw.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/);
-        if (numericMatch) return new Date(Number(numericMatch[3]), Number(numericMatch[2]) - 1, Number(numericMatch[1]));
+        if (numericMatch) {
+          const p1 = Number(numericMatch[1]);
+          const p2 = Number(numericMatch[2]);
+          const yr = Number(numericMatch[3]);
+          // إذا كان الجزء الثاني > 12 فالتنسيق أمريكي MM/DD/YYYY
+          const month = (p2 > 12 && p1 <= 12) ? p1 : p2;
+          const day = (p2 > 12 && p1 <= 12) ? p2 : p1;
+          if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+            return new Date(yr, month - 1, day);
+          }
+        }
+
         const fallback = new Date(raw);
         return isNaN(fallback.getTime()) ? null : fallback;
       }
@@ -2908,9 +2961,16 @@
         const raw = normalizeDateDigits(String(val));
         if (raw.startsWith(targetYM)) return true;
         const parsed = parseContactedAt(raw);
-        if (!parsed) return false;
-        const ym = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
-        return ym === targetYM;
+        if (parsed) {
+          const ym = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}`;
+          return ym === targetYM;
+        }
+        // فحص احتياطي باسم الشهر العربي + السنة
+        const [tYear, tMonthStr] = targetYM.split('-');
+        const mIdx = parseInt(tMonthStr, 10) - 1;
+        const mName = arabicMonths[mIdx];
+        if (mName && raw.includes(mName) && raw.includes(tYear)) return true;
+        return false;
       }
 
       function updateDashboardStats() {
@@ -2921,23 +2981,44 @@
         const currentMonthClients = activeClients.filter(c => isDateInYearMonth(c.date, currentYearMonth));
         const currentMonthTotal = currentMonthClients.length;
 
-        let monthDoneCount = 0, monthNoAnswerCount = 0, monthPendingCount = 0, monthReminderCount = 0;
+        let monthNoAnswerCount = 0, monthPendingCount = 0, monthReminderCount = 0;
 
-        for (let i = 0; i < currentMonthClients.length; i++) {
-          const c = currentMonthClients[i];
-          if (isContactDoneStatus(c.status) || getStandardContactCount(c) > 0) monthDoneCount++;
-          else if (c.status === 'لم يرد') monthNoAnswerCount++;
-          else if (c.status === 'تذكير') monthReminderCount++;
-          else monthPendingCount++;
+        for (let i = 0; i < activeClients.length; i++) {
+          const c = activeClients[i];
+          const inThisMonth = isDateInYearMonth(c.contacted_at, currentYearMonth) || isDateInYearMonth(c.date, currentYearMonth);
+          if (!inThisMonth) continue;
+          if (!isContactDoneStatus(c.status) && getStandardContactCount(c) === 0) {
+            if (c.status === 'لم يرد') monthNoAnswerCount++;
+            else if (c.status === 'تذكير') monthReminderCount++;
+            else if (isDateInYearMonth(c.date, currentYearMonth)) monthPendingCount++;
+          }
         }
 
-        const monthContactedTotal = activeClients.filter(c => {
+        let monthFirstContactCount = 0;
+        let monthFollowUpContactCount = 0;
+
+        const monthContactedClients = activeClients.filter(c => {
           const contactedDone = isContactDoneStatus(c.status) || getStandardContactCount(c) > 0;
           if (!contactedDone) return false;
-          return isDateInYearMonth(c.contacted_at, currentYearMonth) || isDateInYearMonth(c.date, currentYearMonth);
-        }).length;
+          const hasTimestamp = Boolean(String(c.contacted_at || '').trim() || String(c.updated_at || '').trim() || String(c.date || '').trim());
+          if (!hasTimestamp) return true;
+          return (
+            isDateInYearMonth(c.contacted_at, currentYearMonth) ||
+            isDateInYearMonth(c.updated_at, currentYearMonth) ||
+            isDateInYearMonth(c.date, currentYearMonth)
+          );
+        });
 
-        const finalMonthContacts = Math.max(monthDoneCount, monthContactedTotal);
+        monthContactedClients.forEach(c => {
+          const cnt = getStandardContactCount(c);
+          if (String(c.status || '').trim() === 'متابعة' || String(c.status || '').trim() === 'تمت المتابعة' || cnt > 1) {
+            monthFollowUpContactCount++;
+          } else {
+            monthFirstContactCount++;
+          }
+        });
+
+        const finalMonthContacts = monthContactedClients.length;
 
         document.getElementById('heroMonthTotal').innerText = finalMonthContacts.toLocaleString('ar-EG');
         document.getElementById('pillDone').innerText = finalMonthContacts.toLocaleString('ar-EG');
@@ -2948,16 +3029,17 @@
         const denominator = Math.max(currentMonthTotal, finalMonthContacts);
         const successRate = denominator > 0 ? Math.round((finalMonthContacts / denominator) * 100) : 0;
         document.getElementById('heroSuccessRate').innerText = `${successRate}%`;
-        document.getElementById('heroSuccessDetails').innerText = `تم التواصل مع ${finalMonthContacts.toLocaleString('ar-EG')} عميل هذا الشهر (جدد الشهر: ${currentMonthTotal.toLocaleString('ar-EG')})`;
+        document.getElementById('heroSuccessDetails').innerText = `إجمالي تواصلات الشهر: ${finalMonthContacts.toLocaleString('ar-EG')} (أول تواصل: ${monthFirstContactCount.toLocaleString('ar-EG')} | متابعة: ${monthFollowUpContactCount.toLocaleString('ar-EG')})`;
         document.getElementById('progressRing').style.background = `conic-gradient(#10b981 ${(successRate / 100) * 360}deg, #e2e8f0 0deg)`;
 
         let doneCount = 0, pendingCount = 0, followUpCount = 0, totalRevenue = 0;
         for (let i = 0; i < activeClients.length; i++) {
           const c = activeClients[i];
           const contactCount = getStandardContactCount(c);
-          if (c.status === 'تم' || contactCount === 1) doneCount++;
-          else if (c.status === 'متابعة' || contactCount > 1) followUpCount++;
-          else if (c.status === 'لم يتم' || !c.status) pendingCount++;
+          const s = String(c.status || '').trim();
+          if (s === 'تم' || s === 'تم التواصل' || contactCount === 1) doneCount++;
+          else if (s === 'متابعة' || s === 'تمت المتابعة' || contactCount > 1) followUpCount++;
+          else if (s === 'لم يتم' || !s) pendingCount++;
           totalRevenue += (parseFloat(c.amount) || 0);
         }
 
