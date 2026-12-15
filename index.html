@@ -2848,9 +2848,9 @@
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         return getActiveSectionClients()
-          .filter(c => c && getStandardContactCount(c) > 0 && c.contacted_at)
+          .filter(c => c && getStandardContactCount(c) > 0 && (c.contacted_at || c.updated_at))
           .map(c => {
-            const lastContact = parseContactedAt(c.contacted_at);
+            const lastContact = parseContactedAt(c.contacted_at || c.updated_at);
             if (!lastContact) return null;
             const dueDate = addOneMonthClamped(lastContact);
             const overdueDays = Math.max(0, Math.floor((today - dueDate) / 86400000));
@@ -2876,14 +2876,23 @@
           .sort((a, b) => a.dueDate - b.dueDate);
       }
 
-      function closeVipMonthlyFollowUpPopup() { const m = document.getElementById('vipMonthlyFollowUpModal'); if (m) m.style.display = 'none'; }
+      function closeVipMonthlyFollowUpPopup() {
+        const m = document.getElementById('vipMonthlyFollowUpModal');
+        if (m) m.style.display = 'none';
+      }
+
       function renderVipMonthlyFollowUpPopup() {
         const modal = document.getElementById('vipMonthlyFollowUpModal');
         const list = document.getElementById('vipMonthlyFollowUpList');
         const countEl = document.getElementById('vipMonthlyFollowUpCount');
+        const subtitleEl = document.getElementById('vipMonthlyFollowUpSubtitle');
         if (!modal || !list || !countEl) return;
         const dueItems = getVipMonthlyFollowUpsDue();
-        if (dueItems.length === 0) { closeVipMonthlyFollowUpPopup(); return; }
+        if (dueItems.length === 0) {
+          closeVipMonthlyFollowUpPopup();
+          return;
+        }
+        if (subtitleEl) subtitleEl.innerText = 'عملاء قسم VIP الذين مرّ شهر كامل على آخر تواصل معهم.';
         countEl.innerText = dueItems.length.toLocaleString('ar-EG');
         list.innerHTML = '';
         dueItems.forEach(item => {
@@ -2896,7 +2905,8 @@
           list.appendChild(card);
         });
         list.querySelectorAll('.vip-monthly-wa-link').forEach(link => link.addEventListener('click', async function(e) {
-          e.preventDefault(); e.stopPropagation();
+          e.preventDefault();
+          e.stopPropagation();
           await recordVipWhatsAppContact(this.dataset.vipMonthlyWaId, this.dataset.vipMonthlyWaUrl);
           renderVipMonthlyFollowUpPopup();
         }));
@@ -2905,17 +2915,31 @@
 
       function maybeShowVipMonthlyFollowUpPopup() {
         if (!currentUser || (currentUser.role !== 'vip' && currentUser.role !== 'admin')) return;
-        if (getVipMonthlyFollowUpsDue().length > 0) renderVipMonthlyFollowUpPopup();
+        if (getVipMonthlyFollowUpsDue().length > 0) {
+          renderVipMonthlyFollowUpPopup();
+        } else {
+          closeVipMonthlyFollowUpPopup();
+        }
       }
 
-      function closeMonthlyFollowUpPopup() { const m = document.getElementById('monthlyFollowUpModal'); if (m) m.style.display = 'none'; }
+      function closeMonthlyFollowUpPopup() {
+        const m = document.getElementById('monthlyFollowUpModal');
+        if (m) m.style.display = 'none';
+      }
+
       function renderMonthlyFollowUpPopup() {
         const modal = document.getElementById('monthlyFollowUpModal');
         const list = document.getElementById('monthlyFollowUpList');
         const countEl = document.getElementById('monthlyFollowUpCount');
+        const subtitleEl = document.getElementById('monthlyFollowUpSubtitle');
         if (!modal || !list || !countEl) return;
         const dueItems = getMonthlyFollowUpsDue();
-        if (dueItems.length === 0) { closeMonthlyFollowUpPopup(); return; }
+        if (dueItems.length === 0) {
+          closeMonthlyFollowUpPopup();
+          return;
+        }
+        const sectionLabel = currentSection === 'women' ? 'قسم السيدات' : 'القسم الرجالي';
+        if (subtitleEl) subtitleEl.innerText = `عملاء (${sectionLabel}) الذين مرّ شهر كامل على آخر تواصل معهم.`;
         countEl.innerText = dueItems.length.toLocaleString('ar-EG');
         list.innerHTML = '';
         dueItems.forEach(item => {
@@ -2929,16 +2953,23 @@
           list.appendChild(card);
         });
         list.querySelectorAll('.monthly-wa-link').forEach(link => link.addEventListener('click', async function(e) {
-          e.preventDefault(); e.stopPropagation();
+          e.preventDefault();
+          e.stopPropagation();
           this.classList.add('opacity-60', 'pointer-events-none');
-          if (await recordStandardWhatsAppContact(this.dataset.monthlyWaId, this.dataset.monthlyWaUrl)) renderMonthlyFollowUpPopup();
+          if (await recordStandardWhatsAppContact(this.dataset.monthlyWaId, this.dataset.monthlyWaUrl)) {
+            renderMonthlyFollowUpPopup();
+          }
         }));
         modal.style.display = 'flex';
       }
 
       function maybeShowMonthlyFollowUpPopup() {
         if (!currentUser || currentUser.role === 'vip') return;
-        if (getMonthlyFollowUpsDue().length > 0) renderMonthlyFollowUpPopup();
+        if (getMonthlyFollowUpsDue().length > 0) {
+          renderMonthlyFollowUpPopup();
+        } else {
+          closeMonthlyFollowUpPopup();
+        }
       }
 
       // تصفية العملاء حسب القسم وحسب اليوزر المسجل دخوله
