@@ -601,6 +601,43 @@
         </div>
       </div>
 
+
+      <!-- ===== عداد مبالغ الشهر (متزامن لكل اليوزرز عبر جدول vip_month_closures) ===== -->
+      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <span class="text-xl">💰</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm font-extrabold text-amber-950">عداد مبالغ الشهر</h3>
+                <span id="vipMonthLabel" class="text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">-</span>
+                <span id="vipMonthStatusBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">مفتوح</span>
+              </div>
+              <p id="vipMonthNote" class="text-[11px] text-gray-500 font-semibold mt-1 max-w-xl">
+                الشهور بتتحسب من تاريخ الدفعة نفسه (عمود الشهر في جدول الدفعات)، والدفعات القديمة بتفضل زي ما هي بدون حذف أو تعديل.
+              </p>
+              <p id="vipMonthLastClosed" class="text-[11px] text-gray-500 font-semibold mt-1"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="text-center bg-amber-50/60 border border-amber-100 rounded-xl px-5 py-2 min-w-[130px]">
+              <div id="vipMonthTotal" class="text-2xl font-extrabold text-amber-900">0 ج.م</div>
+              <div class="text-[11px] text-gray-500 font-bold">إجمالي الشهر</div>
+            </div>
+            <div class="text-center bg-gray-50 border border-gray-100 rounded-xl px-5 py-2 min-w-[90px]">
+              <div id="vipMonthCount" class="text-lg font-extrabold text-gray-700">0</div>
+              <div class="text-[11px] text-gray-500 font-bold">عدد الدفعات</div>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <button type="button" id="btnVipCloseMonth" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">🔒 اقفل الشهر الحالي</button>
+              <span id="vipMonthAdminOnlyNote" class="text-[10px] font-bold text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1" style="display:none;">🔒 إقفال الشهر للأدمن فقط</span>
+              <button type="button" id="btnVipMonthArchive" class="bg-slate-800 hover:bg-black text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">📚 أرشيف الشهور</button>
+            </div>
+          </div>
+        </div>
+        <div id="vipMonthSetupNotice" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-2.5 text-[11px] font-bold mt-3" style="display:none;"></div>
+      </div>
+
       <div id="vipSetupNotice" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs font-bold" style="display:none;"></div>
 
       <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
@@ -753,6 +790,7 @@
           <label class="block text-xs font-bold text-gray-600 mb-1">الشهر</label>
           <input type="month" id="vipPaymentMonth" required class="w-full border border-gray-200 rounded-xl p-2.5 text-sm bg-white">
         </div>
+        <div id="vipPaymentMonthHint" class="text-[11px] font-bold rounded-lg px-2 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100">-</div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">المبلغ (ج.م)</label>
           <input type="number" id="vipPaymentAmount" required min="0.01" step="0.01" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm">
@@ -789,6 +827,42 @@
           <tbody id="vipPaymentHistoryBody" class="divide-y"></tbody>
         </table>
         <div id="vipPaymentHistoryEmpty" class="text-center text-gray-400 py-8" style="display:none;">لا توجد دفعات مسجلة لهذا العميل.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: أرشيف شهور VIP المقفولة (بيانات مشتركة لكل اليوزرز) -->
+  <div id="vipMonthArchiveModal" class="fixed inset-0 bg-black/60 items-center justify-center p-4 z-[70]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 mb-3">
+        <div>
+          <h3 class="font-extrabold text-amber-950">📚 أرشيف شهور VIP</h3>
+          <p class="text-xs text-gray-500 mt-1">أرشيف مشترك لكل اليوزرز، متسجل في Supabase — مش محفوظ في المتصفح.</p>
+        </div>
+        <button type="button" id="closeVipMonthArchiveBtn" class="text-gray-400 hover:text-gray-600 text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="vipMonthArchiveTotals" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3"></div>
+      <div class="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 mb-3">
+        أي دفعة تتسجل بتاريخ شهر مقفول بعد إغلاقه بتتحسب كتعديل على الشهر المقفول وبتظهر هنا، ومش بتدخل في عداد الشهر الحالي.
+      </div>
+      <div id="vipMonthArchiveError" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-2.5 text-[11px] font-bold mb-3" style="display:none;"></div>
+      <div class="overflow-auto border rounded-xl flex-1">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-gray-100 sticky top-0">
+            <tr>
+              <th class="p-3">الشهر</th>
+              <th class="p-3">الحالة</th>
+              <th class="p-3">إجمالي وقت الإغلاق</th>
+              <th class="p-3">تعديلات بعد الإغلاق</th>
+              <th class="p-3">الإجمالي الفعلي</th>
+              <th class="p-3">الدفعات</th>
+              <th class="p-3">أقفله</th>
+              <th class="p-3">وقت الإغلاق</th>
+            </tr>
+          </thead>
+          <tbody id="vipMonthArchiveBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+        <div id="vipMonthArchiveEmpty" class="text-center text-gray-400 py-8" style="display:none;">مفيش شهور مسجلة لسه.</div>
       </div>
     </div>
   </div>
@@ -918,6 +992,43 @@
           </div>
         </div>
 
+        <!-- بطاقة إعدادات ظهور نافذة تذكير المتابعة الشهرية -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <h4 class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+              <span>🔔</span>
+              <span>ظهور نافذة تذكير المتابعة الشهرية (القسم الرجالي / السيدات)</span>
+            </h4>
+            <span id="followupPopupSettingsStatus" class="text-[10px] font-bold text-indigo-800 bg-white/70 border border-indigo-200 rounded-lg px-2 py-1">جاري تحميل الإعدادات...</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <label class="flex items-center gap-2 bg-white border border-indigo-200 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input type="checkbox" id="followupPopupEnabledInput" class="accent-indigo-600 w-4 h-4">
+              <span class="text-xs font-bold text-gray-700">تفعيل ظهور النافذة</span>
+            </label>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">كل قد إيه تظهر</label>
+              <select id="followupPopupModeSelect" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold text-gray-700 outline-none focus:border-indigo-500 cursor-pointer">
+                <option value="every_load">كل مرة أفتح الصفحة</option>
+                <option value="daily">مرة واحدة في اليوم</option>
+                <option value="hours">كل عدد ساعات</option>
+                <option value="days">كل عدد أيام</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">الرقم</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="followupPopupValueInput" min="1" max="10000" step="1" value="1" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-indigo-500">
+                <span id="followupPopupValueUnit" class="text-xs font-bold text-gray-600 min-w-[32px]">ساعة</span>
+              </div>
+            </div>
+            <button type="button" id="btnSaveFollowupPopupSettings" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer">💾 حفظ إعدادات الظهور</button>
+          </div>
+          <p class="text-[11px] text-indigo-900/80 font-semibold mt-2">
+            الإعداد ده بيتحكم في ظهور النافذة بس — قائمة «مين محتاج متابعة» نفسها مش بتتغير. بيتحفظ في السحابة وبيطبق على كل اليوزرز، و«آخر مرة ظهرت» بتتسجل على جهاز كل يوزر.
+          </p>
+        </div>
+
         <!-- Filters for Logs -->
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
           <input type="text" id="logSearchInput" placeholder="بحث في السجل (اليوزر، العميل، التفاصيل)..." class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
@@ -933,6 +1044,7 @@
             <option value="استيراد شيت">استيراد شيت</option>
             <option value="إدارة اليوزرات">إدارة اليوزرات</option>
             <option value="أمان وكلمات سر">أمان وكلمات سر</option>
+            <option value="إعدادات النظام">إعدادات النظام</option>
             <option value="تسجيل دخول">تسجيل دخول</option>
             <option value="VIP إضافة عميل">VIP إضافة عميل</option>
             <option value="VIP تعديل بيانات">VIP تعديل بيانات</option>
@@ -973,46 +1085,7 @@
     </div>
   </div>
 
-  <!-- بطاقة التحكم في نافذة المتابعة الشهرية للموظفين -->
-          <div class="mt-3 bg-blue-50/70 p-3.5 rounded-xl border border-blue-200 shadow-sm space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-blue-950">🔔 التحكم في نافذة المتابعة الشهرية للموظفين</span>
-              <label class="flex items-center gap-1.5 text-xs font-bold text-blue-900 cursor-pointer">
-                <input type="checkbox" id="followupPopupEnabledInput" class="accent-blue-600 w-4 h-4" checked>
-                تفعيل ظهور النافذة
-              </label>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-gray-600 mb-1">نطاق الظهور</label>
-                <select id="followupPopupScopeInput" class="w-full border border-blue-200 rounded-lg px-2.5 py-1.5 text-xs bg-white font-bold text-gray-700 outline-none focus:border-blue-500">
-                  <option value="all">الكل (العادي + VIP)</option>
-                  <option value="standard">القسم العادي فقط (رجال وسيدات)</option>
-                  <option value="vip">قسم VIP فقط</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-gray-600 mb-1">مدة الإعادة (بالأيام)</label>
-                <input type="number" id="followupPopupDaysInput" min="1" max="365" value="30" class="w-full border border-blue-200 rounded-lg px-2.5 py-1.5 text-xs bg-white font-mono outline-none focus:border-blue-500">
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-gray-600 mb-1">عنوان النافذة (اختياري)</label>
-                <input type="text" id="followupPopupTitleInput" placeholder="🔔 تذكير المتابعة الشهرية" class="w-full border border-blue-200 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:border-blue-500">
-              </div>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-gray-600 mb-1">رسالة التنبيه للموظفين (اختياري)</label>
-              <input type="text" id="followupPopupMessageInput" placeholder="يوجد عملاء حان موعد إعادة التواصل معهم بشكل شهري." class="w-full border border-blue-200 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:border-blue-500">
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] text-blue-700 font-semibold">يتم الحفظ ومزامنته مع الموظفين</span>
-              <button type="button" id="btnSaveFollowupPopupSettings" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-1.5 rounded-lg transition cursor-pointer">
-                💾 حفظ إعدادات النافذة
-              </button>
-            </div>
-          </div>
-
-<!-- Modal: تذكير المتابعات الشهرية -->
+  <!-- Modal: تذكير المتابعات الشهرية -->
   <div id="monthlyFollowUpModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm items-center justify-center p-4 z-[60]" style="display: none;">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden border border-gray-100">
       <div class="bg-gradient-to-l from-blue-700 to-indigo-700 text-white p-5 flex items-center justify-between gap-3">
@@ -1687,7 +1760,182 @@
 
 }
       // جلب كلمات السر المحدثة من السحابة لتعمل على كل الأجهزة
-      async function fetchSettingsFromCloud() {}
+      // ===================== إعدادات ظهور نافذة المتابعة الشهرية =====================
+      // الإعداد بيتحفظ في جدول crm_settings المشترك (key/value) فبيطبق على كل اليوزرز.
+      // «آخر مرة ظهرت» بتتسجل على جهاز اليوزر نفسه في localStorage.
+      const FOLLOWUP_POPUP_SETTING_KEY = 'followup_popup_settings';
+      const FOLLOWUP_POPUP_LAST_SHOWN_KEY = 'crm_followup_popup_last_shown';
+      const FOLLOWUP_POPUP_DEFAULTS = { enabled: true, mode: 'daily', value: 1 };
+      let followupPopupSettings = { enabled: true, mode: 'daily', value: 1 };
+      let followupPopupSettingsLoaded = false;
+      let followupPopupSettingsError = '';
+      let followupPopupShownThisSession = false;
+
+      function normalizeFollowupPopupSettings(raw) {
+        const s = { enabled: FOLLOWUP_POPUP_DEFAULTS.enabled, mode: FOLLOWUP_POPUP_DEFAULTS.mode, value: FOLLOWUP_POPUP_DEFAULTS.value };
+        if (!raw || typeof raw !== 'object') return s;
+        if (typeof raw.enabled === 'boolean') s.enabled = raw.enabled;
+        else if (typeof raw.enabled === 'string') s.enabled = !(raw.enabled === 'false' || raw.enabled === '0');
+        if (['every_load', 'daily', 'hours', 'days'].indexOf(String(raw.mode || '')) !== -1) s.mode = String(raw.mode);
+        const v = parseInt(raw.value, 10);
+        if (Number.isFinite(v) && v > 0) s.value = Math.min(10000, v);
+        return s;
+      }
+
+      function followupPopupCountLabel(n, unit) {
+        const v = Math.max(1, parseInt(n, 10) || 1);
+        if (v === 1) return unit;
+        if (v === 2) return unit === 'ساعة' ? 'ساعتين' : 'يومين';
+        if (v <= 10) return `${v} ${unit === 'ساعة' ? 'ساعات' : 'أيام'}`;
+        return `${v} ${unit}`;
+      }
+
+      function followupPopupModeLabel(s) {
+        const cfg = s || followupPopupSettings;
+        if (!cfg.enabled) return 'مقفولة — مش هتظهر خالص';
+        if (cfg.mode === 'every_load') return 'تظهر كل مرة يتفتح فيها الصفحة';
+        if (cfg.mode === 'daily') return 'تظهر مرة واحدة في اليوم';
+        if (cfg.mode === 'hours') return `تظهر كل ${followupPopupCountLabel(cfg.value, 'ساعة')}`;
+        if (cfg.mode === 'days') return `تظهر كل ${followupPopupCountLabel(cfg.value, 'يوم')}`;
+        return '-';
+      }
+
+      function followupPopupIntervalMs(cfg) {
+        const v = Math.max(1, Number(cfg && cfg.value) || 1);
+        if (cfg && cfg.mode === 'hours') return v * 3600000;
+        if (cfg && cfg.mode === 'days') return v * 86400000;
+        return 0;
+      }
+
+      function shouldShowFollowupPopupNow() {
+        const cfg = followupPopupSettings;
+        if (!cfg.enabled) return false;
+        // لحد ما نجيب الإعداد من السحابة، منعرضهاش (عشان لو مقفولة ما تظهرش بالغلط)
+        if (!followupPopupSettingsLoaded && !followupPopupSettingsError) return false;
+        if (cfg.mode === 'every_load') return !followupPopupShownThisSession;
+        let last = 0;
+        try { last = Number(localStorage.getItem(FOLLOWUP_POPUP_LAST_SHOWN_KEY) || 0) || 0; } catch (_) { last = 0; }
+        if (!last) return true;
+        if (cfg.mode === 'daily') {
+          const a = new Date(last);
+          const b = new Date();
+          const sameDay = a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+          return !sameDay;
+        }
+        return (Date.now() - last) >= followupPopupIntervalMs(cfg);
+      }
+
+      function markFollowupPopupShown() {
+        followupPopupShownThisSession = true;
+        try { localStorage.setItem(FOLLOWUP_POPUP_LAST_SHOWN_KEY, String(Date.now())); } catch (_) {}
+      }
+
+      function updateFollowupPopupStatusLine(extra) {
+        const el = document.getElementById('followupPopupSettingsStatus');
+        if (!el) return;
+        if (followupPopupSettingsError) {
+          el.className = 'text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1';
+          el.innerText = '⚠️ تعذر قراءة الإعدادات من السحابة: ' + followupPopupSettingsError;
+          return;
+        }
+        el.className = 'text-[10px] font-bold text-indigo-800 bg-white/70 border border-indigo-200 rounded-lg px-2 py-1';
+        el.innerText = (extra ? extra + ' — ' : '') + 'الإعداد الحالي: ' + followupPopupModeLabel(followupPopupSettings);
+      }
+
+      function toggleFollowupPopupValueInput() {
+        const en = document.getElementById('followupPopupEnabledInput');
+        const modeEl = document.getElementById('followupPopupModeSelect');
+        const valEl = document.getElementById('followupPopupValueInput');
+        const unitEl = document.getElementById('followupPopupValueUnit');
+        if (!modeEl || !valEl) return;
+        const needsValue = modeEl.value === 'hours' || modeEl.value === 'days';
+        const enabled = !en || en.checked;
+        valEl.disabled = !needsValue || !enabled;
+        valEl.classList.toggle('opacity-50', valEl.disabled);
+        if (unitEl) unitEl.innerText = modeEl.value === 'days' ? 'يوم' : 'ساعة';
+        if (!needsValue) valEl.value = 1;
+      }
+
+      function renderFollowupPopupSettingsForm() {
+        const en = document.getElementById('followupPopupEnabledInput');
+        const modeEl = document.getElementById('followupPopupModeSelect');
+        const valEl = document.getElementById('followupPopupValueInput');
+        if (!en || !modeEl || !valEl) return;
+        const modal = document.getElementById('adminHistoryModal');
+        if (modal && modal.style.display === 'flex') return; // متغطيش على تعديلات الأدمن وهو شغال
+        en.checked = !!followupPopupSettings.enabled;
+        modeEl.value = followupPopupSettings.mode;
+        valEl.value = followupPopupSettings.value;
+        toggleFollowupPopupValueInput();
+      }
+
+      async function fetchSettingsFromCloud() {
+        if (!supabase) return;
+        try {
+          const { data, error } = await supabase.from('crm_settings')
+            .select('key,value').eq('key', FOLLOWUP_POPUP_SETTING_KEY).limit(1);
+          if (error) throw error;
+          const row = Array.isArray(data) ? data[0] : data;
+          let parsed = null;
+          if (row && row.value) {
+            if (typeof row.value === 'object') parsed = row.value;
+            else {
+              try { parsed = JSON.parse(String(row.value)); } catch (_) { parsed = null; }
+            }
+          }
+          followupPopupSettings = normalizeFollowupPopupSettings(parsed);
+          followupPopupSettingsLoaded = true;
+          followupPopupSettingsError = '';
+        } catch (e) {
+          followupPopupSettingsError = (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : 'خطأ غير معروف';
+          console.warn('crm_settings fetch failed:', e);
+        }
+        renderFollowupPopupSettingsForm();
+        updateFollowupPopupStatusLine();
+        if (!followupPopupSettings.enabled) closeMonthlyFollowUpPopup();
+      }
+
+      async function saveFollowupPopupSettings() {
+        if (!supabase || !currentUser || currentUser.role !== 'admin') return alert('حفظ الإعدادات للأدمن فقط.');
+        const en = document.getElementById('followupPopupEnabledInput');
+        const modeEl = document.getElementById('followupPopupModeSelect');
+        const valEl = document.getElementById('followupPopupValueInput');
+        if (!en || !modeEl || !valEl) return;
+        const mode = ['every_load', 'daily', 'hours', 'days'].indexOf(modeEl.value) !== -1 ? modeEl.value : 'daily';
+        let value = parseInt(valEl.value, 10);
+        if (!Number.isFinite(value) || value < 1) value = 1;
+        if (value > 10000) value = 10000;
+        if (mode === 'daily' || mode === 'every_load') value = 1;
+        const payload = { enabled: !!en.checked, mode: mode, value: value, updated_at: new Date().toISOString(), updated_by: currentUser.username };
+        const btn = document.getElementById('btnSaveFollowupPopupSettings');
+        if (btn) btn.disabled = true;
+        try {
+          const valueText = JSON.stringify(payload);
+          const { data, error } = await supabase.from('crm_settings').select('key').eq('key', FOLLOWUP_POPUP_SETTING_KEY).limit(1);
+          if (error) throw error;
+          if (Array.isArray(data) && data.length) {
+            const { error: updErr } = await supabase.from('crm_settings').update({ value: valueText }).eq('key', FOLLOWUP_POPUP_SETTING_KEY);
+            if (updErr) throw updErr;
+          } else {
+            const { error: insErr } = await supabase.from('crm_settings').insert([{ key: FOLLOWUP_POPUP_SETTING_KEY, value: valueText }]);
+            if (insErr) throw insErr;
+          }
+          followupPopupSettings = normalizeFollowupPopupSettings(payload);
+          followupPopupSettingsLoaded = true;
+          followupPopupSettingsError = '';
+          if (!followupPopupSettings.enabled) closeMonthlyFollowUpPopup();
+          updateFollowupPopupStatusLine('تم الحفظ ✓');
+          logActivity('إعدادات النظام', currentUser.username, '-', `نافذة المتابعة الشهرية: ${payload.enabled ? 'مفعلة' : 'مقفولة'} — ${followupPopupModeLabel(followupPopupSettings)}`);
+          alert('✅ تم حفظ إعدادات ظهور النافذة.\n' + (payload.enabled ? followupPopupModeLabel(followupPopupSettings) : 'النافذة مقفولة ومش هتظهر خالص') + ' لكل اليوزرز.');
+        } catch (e) {
+          const msg = (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : String(e);
+          updateFollowupPopupStatusLine('فشل الحفظ');
+          alert('تعذر حفظ الإعدادات: ' + msg + '\n\nلو الخطأ صلاحيات (permission denied)، لازم سطر SQL بتاع صلاحيات جدول crm_settings يتنفذ الأول.');
+        } finally {
+          if (btn) btn.disabled = false;
+          toggleFollowupPopupValueInput();
+        }
+      }
       function renderAdminPassCards() {}
       async function manageAccount(payload) {
         const invokeManage = async (bodyPayload) => {
@@ -2210,6 +2458,342 @@
         vipPayments = allPayments;
       }
 
+      // ===================== عداد مبالغ الشهر (متزامن عبر vip_month_closures) =====================
+      // كل المنطق ده بيقرا من نفس الداتا المشتركة في Supabase. مفيش أي تعديل أو حذف لأي دفعة.
+      const VIP_MONTH_TABLE = 'vip_month_closures';
+      // زرار إقفال الشهر للأدمن فقط (قرار إيهاب ٢٢/١٢/٢٠٢٦). لو عايز ترجعها لكل يوزرز قسم VIP خليها false
+      const VIP_CLOSE_MONTH_ADMIN_ONLY = true;
+
+      let vipMonthClosures = [];        // صفوف أرشيف الشهور من السحابة
+      let vipMonthClosuresReady = false; // اتقرأ الجدول بنجاح؟
+      let vipMonthClosuresError = '';    // سبب فشل القراءة (مثلاً الجدول لسه مش موجود)
+
+      function vipMonthKeyOfDate(value) {
+        if (value === null || value === undefined || value === '') return '';
+        const raw = String(value).trim();
+        const iso = raw.match(/^(\d{4})-(\d{1,2})/);
+        if (iso) return `${iso[1]}-${String(Number(iso[2])).padStart(2, '0')}`;
+        const d = new Date(raw);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function vipTodayMonthKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function vipMonthAdd(key, delta) {
+        const m = String(key || '').match(/^(\d{4})-(\d{2})$/);
+        if (!m) return '';
+        const d = new Date(Number(m[1]), Number(m[2]) - 1 + Number(delta || 0), 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function vipMonthLabel(key) {
+        const m = String(key || '').match(/^(\d{4})-(\d{2})$/);
+        if (!m) return '-';
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+        return d.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+      }
+
+      function vipFormatMoney(value) {
+        const n = Number(value) || 0;
+        return `${n.toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م`;
+      }
+
+      function vipPaymentsOfMonth(key) {
+        return vipPayments.filter(p => vipMonthKeyOfDate(p.payment_month) === key);
+      }
+
+      function vipMonthTotalOf(key) {
+        return vipPaymentsOfMonth(key).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      }
+
+      function vipLatestClosedMonthKey() {
+        return vipMonthClosures.reduce((max, c) => {
+          const k = vipMonthKeyOfDate(c.month);
+          return k && k > max ? k : max;
+        }, '');
+      }
+
+      // الشهر المفتوح = الشهر الحالي، أو الشهر اللي بعد آخر شهر مقفول لو الإغلاق وصل للشهر الحالي
+      function vipOpenMonthKey() {
+        const current = vipTodayMonthKey();
+        const lastClosed = vipLatestClosedMonthKey();
+        if (!lastClosed) return current;
+        const next = vipMonthAdd(lastClosed, 1);
+        return next && next > current ? next : current;
+      }
+
+      function vipMonthClosureOf(key) {
+        return vipMonthClosures.find(c => vipMonthKeyOfDate(c.month) === key) || null;
+      }
+
+      function vipIsMonthClosed(key) {
+        return !!vipMonthClosureOf(key);
+      }
+
+      function vipClientNameById(clientId) {
+        const c = vipClients.find(x => String(x.id) === String(clientId));
+        return c && c.name ? c.name : 'بدون اسم';
+      }
+
+      // ملخص كل شهر: لقطة وقت الإغلاق + التعديلات اللي اتسجلت بعد الإغلاق
+      function vipMonthArchiveRows() {
+        const keys = new Set();
+        vipMonthClosures.forEach(c => { const k = vipMonthKeyOfDate(c.month); if (k) keys.add(k); });
+        vipPayments.forEach(p => { const k = vipMonthKeyOfDate(p.payment_month); if (k) keys.add(k); });
+        const openKey = vipOpenMonthKey();
+        keys.add(openKey);
+
+        return [...keys].map(key => {
+          const closure = vipMonthClosureOf(key);
+          const payments = vipPaymentsOfMonth(key);
+          const closedAt = closure && closure.closed_at ? new Date(closure.closed_at) : null;
+          const adjustments = closure
+            ? payments.filter(p => p.created_at && closedAt && !Number.isNaN(closedAt.getTime()) && new Date(p.created_at).getTime() > closedAt.getTime())
+            : [];
+          const snapshot = closure ? (Number(closure.total_amount) || 0) : 0;
+          const adjustmentsTotal = adjustments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          const liveTotal = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          return {
+            key,
+            closed: !!closure,
+            isOpen: key === openKey,
+            closure,
+            paymentsCount: payments.length,
+            snapshot,
+            adjustments,
+            adjustmentsTotal,
+            liveTotal,
+            effectiveTotal: closure ? snapshot + adjustmentsTotal : liveTotal
+          };
+        }).sort((a, b) => String(b.key).localeCompare(String(a.key)));
+      }
+
+      async function fetchVipMonthClosuresFromCloud() {
+        if (!supabase || !canAccessVip()) return;
+        try {
+          const { data, error } = await supabase.from(VIP_MONTH_TABLE).select('*').order('month', { ascending: false });
+          if (error) throw error;
+          vipMonthClosures = Array.isArray(data) ? data : [];
+          vipMonthClosuresReady = true;
+          vipMonthClosuresError = '';
+        } catch (e) {
+          vipMonthClosuresReady = false;
+          vipMonthClosuresError = (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : 'خطأ غير معروف';
+          console.warn('vip_month_closures fetch failed:', e);
+        }
+        updateVipMonthCounter();
+      }
+
+      function updateVipMonthCounter() {
+        const labelEl = document.getElementById('vipMonthLabel');
+        const totalEl = document.getElementById('vipMonthTotal');
+        const countEl = document.getElementById('vipMonthCount');
+        const badgeEl = document.getElementById('vipMonthStatusBadge');
+        const lastClosedEl = document.getElementById('vipMonthLastClosed');
+        const closeBtn = document.getElementById('btnVipCloseMonth');
+        const noticeEl = document.getElementById('vipMonthSetupNotice');
+        if (!labelEl && !totalEl && !closeBtn) return;
+
+        const key = vipOpenMonthKey();
+        const payments = vipPaymentsOfMonth(key);
+        const total = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const isClosed = vipIsMonthClosed(key);
+
+        if (labelEl) labelEl.innerText = vipMonthLabel(key);
+        if (totalEl) totalEl.innerText = vipFormatMoney(total);
+        if (countEl) countEl.innerText = payments.length.toLocaleString('ar-EG');
+        if (badgeEl) {
+          badgeEl.innerText = isClosed ? 'مقفول ✓' : 'مفتوح';
+          badgeEl.className = isClosed
+            ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200'
+            : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+        if (lastClosedEl) {
+          const lastClosed = vipMonthClosures.slice().sort((a, b) => String(b.month).localeCompare(String(a.month)))[0];
+          lastClosedEl.innerText = lastClosed
+            ? `آخر شهر مقفول: ${vipMonthLabel(vipMonthKeyOfDate(lastClosed.month))} — ${vipFormatMoney(lastClosed.total_amount)} — أقفله ${lastClosed.closed_by || '-'}${lastClosed.closed_at ? ` في ${new Date(lastClosed.closed_at).toLocaleString('ar-EG')}` : ''}`
+            : 'مفيش شهور مقفولة لسه — العداد شغال على الشهر الحالي.';
+        }
+
+        const isAdmin = !!(currentUser && currentUser.role === 'admin');
+        const canClose = isAdmin || !VIP_CLOSE_MONTH_ADMIN_ONLY;
+        const adminNote = document.getElementById('vipMonthAdminOnlyNote');
+        if (adminNote) adminNote.style.display = canClose ? 'none' : 'inline-block';
+        if (closeBtn) {
+          closeBtn.style.display = canClose ? '' : 'none';
+          const disabled = !canClose || isClosed || !vipMonthClosuresReady;
+          closeBtn.disabled = disabled;
+          closeBtn.innerText = isClosed ? '✓ الشهر مقفول' : '🔒 اقفل الشهر الحالي';
+          closeBtn.title = !vipMonthClosuresReady
+            ? 'لسه بنجيب حالة الشهور من السحابة'
+            : (isClosed ? 'الشهر ده مقفول بالفعل' : 'يسجل إجمالي الشهر في الأرشيف المشترك ويبدأ شهر جديد من صفر');
+          closeBtn.className = disabled
+            ? 'bg-amber-600/60 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-not-allowed opacity-60'
+            : 'bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer';
+        }
+
+        if (noticeEl) {
+          if (vipMonthClosuresError) {
+            noticeEl.style.display = 'block';
+            noticeEl.innerText = `⚠️ تعذر قراءة جدول أرشيف الشهور (${VIP_MONTH_TABLE}): ${vipMonthClosuresError} — لازم سطر SQL بتاع الجدول يتنفذ في Supabase الأول، وبعدها اعمل تحديث للصفحة. لحد ما ده يحصل، زرار إقفال الشهر مقفول مؤقتًا.`;
+          } else {
+            noticeEl.style.display = 'none';
+            noticeEl.innerText = '';
+          }
+        }
+      }
+
+      async function closeVipCurrentMonth() {
+        if (!supabase || !canAccessVip()) return;
+        if (VIP_CLOSE_MONTH_ADMIN_ONLY && (!currentUser || currentUser.role !== 'admin')) return;
+        if (!vipMonthClosuresReady) return alert('لسه مفيش اتصال بجدول أرشيف الشهور. حدّث الصفحة، ولو المشكلة مستمرة يبقى سطر SQL بتاع الجدول لسه ما اتنفذش.');
+        const key = vipOpenMonthKey();
+        if (vipIsMonthClosed(key)) return alert('الشهر ده مقفول بالفعل.');
+        const btn = document.getElementById('btnVipCloseMonth');
+        if (btn) btn.disabled = true;
+        try {
+          await fetchVipPaymentsFromCloud(); // آخر نسخة من الدفعات قبل حساب الإجمالي
+          const payments = vipPaymentsOfMonth(key);
+          const total = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+          const count = payments.length;
+          const nextKey = vipMonthAdd(key, 1);
+          const msg = `هتقفل شهر ${vipMonthLabel(key)} — الإجمالي ${vipFormatMoney(total)} (عدد الدفعات: ${count.toLocaleString('ar-EG')}).\n\n`
+            + `• الإجمالي هيتسجل مرة واحدة في الأرشيف المشترك ويبقى ظاهر لكل اليوزرز.\n`
+            + `• الدفعات نفسها مش هتتمسح ولا تتعدل خالص.\n`
+            + `• العداد هيبدأ من صفر على شهر ${vipMonthLabel(nextKey)}.\n`
+            + `• أي دفعة تتسجل بعد كده بتاريخ شهر ${vipMonthLabel(key)} هتتحسب كتعديل على الشهر المقفول وتظهر في الأرشيف.\n\n`
+            + `مفيش تراجع تلقائي بعد الإغلاق — تأكد إنك عايز تقفل الشهر دلوقتي.`;
+          if (!confirm(msg)) return;
+          const payload = {
+            month: key,
+            total_amount: total,
+            payments_count: count,
+            closed_by: (currentUser && currentUser.username) || 'system'
+          };
+          const { data, error } = await supabase.from(VIP_MONTH_TABLE).insert([payload]).select('*').single();
+          if (error) {
+            if (String(error.code) === '23505' || /duplicate key/i.test(String(error.message || ''))) {
+              await fetchVipMonthClosuresFromCloud();
+              return alert('حد تاني قفل الشهر ده قبلك. جبنا الحالة الجديدة من السحابة.');
+            }
+            throw error;
+          }
+          if (data) vipMonthClosures.unshift(data);
+          vipMonthClosuresReady = true;
+          await logActivity('VIP إقفال شهر', (currentUser && currentUser.username) || 'system', vipMonthLabel(key), `إقفال شهر ${key} بإجمالي ${total} ج.م (${count} دفعة)`);
+          updateVipMonthCounter();
+          alert(`✅ تم إقفال شهر ${vipMonthLabel(key)} بإجمالي ${vipFormatMoney(total)}.\nالعداد دلوقتي على شهر ${vipMonthLabel(nextKey)} من صفر.`);
+        } catch (e) {
+          alert('تعذر إقفال الشهر: ' + ((e && (e.message || e.details)) || e));
+        } finally {
+          updateVipMonthCounter();
+        }
+      }
+
+      function openVipMonthArchive() {
+        if (!canAccessVip()) return;
+        renderVipMonthArchive();
+        document.getElementById('vipMonthArchiveModal').style.display = 'flex';
+      }
+
+      function closeVipMonthArchive() {
+        const m = document.getElementById('vipMonthArchiveModal');
+        if (m) m.style.display = 'none';
+      }
+
+      function renderVipMonthArchive() {
+        const body = document.getElementById('vipMonthArchiveBody');
+        const emptyEl = document.getElementById('vipMonthArchiveEmpty');
+        const errorEl = document.getElementById('vipMonthArchiveError');
+        const totalsEl = document.getElementById('vipMonthArchiveTotals');
+        if (!body) return;
+
+        if (errorEl) {
+          if (vipMonthClosuresError) {
+            errorEl.style.display = 'block';
+            errorEl.innerText = `⚠️ أرشيف الشهور مش متاح دلوقتي (${VIP_MONTH_TABLE}): ${vipMonthClosuresError}`;
+          } else {
+            errorEl.style.display = 'none';
+            errorEl.innerText = '';
+          }
+        }
+
+        const rows = vipMonthArchiveRows();
+        const closedRows = rows.filter(r => r.closed);
+        const closedTotal = closedRows.reduce((s, r) => s + r.effectiveTotal, 0);
+        const allTotal = vipPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+        if (totalsEl) {
+          totalsEl.innerHTML = `
+            <div class="bg-amber-50 border border-amber-100 rounded-xl px-4 py-2 text-center">
+              <div class="text-lg font-extrabold text-amber-900">${vipFormatMoney(closedTotal)}</div>
+              <div class="text-[11px] text-gray-500 font-bold">إجمالي الشهور المقفولة</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2 text-center">
+              <div class="text-lg font-extrabold text-emerald-800">${vipFormatMoney(allTotal)}</div>
+              <div class="text-[11px] text-gray-500 font-bold">إجمالي كل الدفعات</div>
+            </div>
+            <div class="bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 text-center">
+              <div class="text-lg font-extrabold text-gray-700">${closedRows.length.toLocaleString('ar-EG')}</div>
+              <div class="text-[11px] text-gray-500 font-bold">عدد الشهور المقفولة</div>
+            </div>`;
+        }
+
+        body.innerHTML = rows.map(r => {
+          const statusBadge = r.closed
+            ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">مقفول ✓</span>'
+            : (r.isOpen
+              ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">مفتوح</span>'
+              : '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">غير مقفول</span>');
+          const adjCell = r.closed
+            ? (r.adjustments.length
+              ? `<span class="font-extrabold text-amber-700">+${vipFormatMoney(r.adjustmentsTotal)}</span><div class="text-[10px] text-gray-500">${r.adjustments.length.toLocaleString('ar-EG')} دفعة بعد الإغلاق</div>`
+              : '<span class="text-gray-400">-</span>')
+            : '<span class="text-gray-400">-</span>';
+          const mainRow = `<tr class="${r.isOpen ? 'bg-emerald-50/40' : ''}">
+            <td class="p-3 font-extrabold text-gray-800">${escapeHtml(vipMonthLabel(r.key))}</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3">${r.closed ? escapeHtml(vipFormatMoney(r.snapshot)) : '<span class="text-gray-400">-</span>'}</td>
+            <td class="p-3">${adjCell}</td>
+            <td class="p-3 font-extrabold text-amber-900">${escapeHtml(vipFormatMoney(r.effectiveTotal))}</td>
+            <td class="p-3">${r.paymentsCount.toLocaleString('ar-EG')}</td>
+            <td class="p-3">${r.closed ? escapeHtml(r.closure && r.closure.closed_by ? r.closure.closed_by : '-') : '<span class="text-gray-400">-</span>'}</td>
+            <td class="p-3 text-gray-500">${r.closed && r.closure && r.closure.closed_at ? escapeHtml(new Date(r.closure.closed_at).toLocaleString('ar-EG')) : '<span class="text-gray-400">-</span>'}</td>
+          </tr>`;
+          const adjRows = (r.closed && r.adjustments.length)
+            ? `<tr class="bg-amber-50/50"><td colspan="8" class="p-3">
+                 <div class="text-[11px] font-extrabold text-amber-900 mb-1">تعديلات اتسجلت بعد إغلاق الشهر (اتحسبت على الشهر المقفول ومش داخلة في عداد الشهر الحالي):</div>
+                 <ul class="space-y-0.5 text-[11px] text-gray-700">
+                   ${r.adjustments.map(p => `<li>• ${escapeHtml(vipClientNameById(p.vip_client_id))} — <span class="font-bold">${escapeHtml(vipFormatMoney(p.amount))}</span> — ${escapeHtml(p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '-')}${p.notes ? ` — ${escapeHtml(p.notes)}` : ''}</li>`).join('')}
+                 </ul>
+               </td></tr>`
+            : '';
+          return mainRow + adjRows;
+        }).join('');
+
+        if (emptyEl) emptyEl.style.display = rows.length ? 'none' : 'block';
+      }
+
+      function updateVipPaymentMonthHint() {
+        const el = document.getElementById('vipPaymentMonthHint');
+        const input = document.getElementById('vipPaymentMonth');
+        if (!el || !input) return;
+        const key = vipMonthKeyOfDate(input.value ? `${input.value}-01` : '');
+        if (!key) { el.style.display = 'none'; return; }
+        el.style.display = 'block';
+        if (vipIsMonthClosed(key)) {
+          el.className = 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-amber-50 text-amber-800 border border-amber-200';
+          el.innerText = `⚠️ شهر ${vipMonthLabel(key)} مقفول: الدفعة هتتسجل كتعديل على الشهر المقفول وهتظهر في الأرشيف، ومش هتدخل في عداد الشهر الحالي.`;
+        } else {
+          el.className = 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100';
+          el.innerText = `✅ شهر ${vipMonthLabel(key)} مفتوح: الدفعة هتتحسب في عداد الشهر الحالي.`;
+        }
+      }
+
       function updateVipDashboard() {
         const totalEl = document.getElementById('vipTotalClients');
         const doneEl = document.getElementById('vipWhatsAppDone');
@@ -2219,6 +2803,7 @@
         if (totalEl) totalEl.innerText = vipClients.length.toLocaleString('ar-EG');
         if (doneEl) doneEl.innerText = doneCount.toLocaleString('ar-EG');
         if (revenueEl) revenueEl.innerText = `${revenue.toLocaleString('ar-EG')} ج.م`;
+        updateVipMonthCounter();
       }
 
       function getFilteredVipClients() {
@@ -2474,9 +3059,10 @@
         if (!client) return;
         activeVipPaymentClientId = String(id);
         document.getElementById('vipPaymentClientLabel').innerText = `${client.name || 'بدون اسم'} — ${client.phone || ''}`;
-        document.getElementById('vipPaymentMonth').value = new Date().toISOString().slice(0, 7);
+        document.getElementById('vipPaymentMonth').value = vipOpenMonthKey();
         document.getElementById('vipPaymentAmount').value = '';
         document.getElementById('vipPaymentNotes').value = '';
+        updateVipPaymentMonthHint();
         document.getElementById('vipPaymentModal').style.display = 'flex';
       }
 
@@ -2495,6 +3081,11 @@
         const notes = String(document.getElementById('vipPaymentNotes').value || '').trim();
         if (!/^\d{4}-\d{2}$/.test(month)) return alert('اختر شهرًا صحيحًا.');
         if (!Number.isFinite(amount) || amount <= 0) return alert('أدخل مبلغًا أكبر من صفر.');
+        const monthWasClosed = vipIsMonthClosed(month);
+        if (monthWasClosed) {
+          const okToContinue = confirm(`شهر ${vipMonthLabel(month)} مقفول.\n\nالدفعة هتتسجل كتعديل على الشهر المقفول، وهتظهر في أرشيف الشهور، ومش هتدخل في عداد الشهر الحالي.\n\nعايز تكمل؟`);
+          if (!okToContinue) return;
+        }
         const btn = document.getElementById('saveVipPaymentBtn');
         btn.disabled = true;
         try {
@@ -2506,6 +3097,10 @@
           closeVipPaymentModal();
           updateVipDashboard();
           renderVipTable();
+          if (monthWasClosed) {
+            await fetchVipMonthClosuresFromCloud();
+            alert(`✅ تم تسجيل الدفعة كتعديل على شهر ${vipMonthLabel(month)} المقفول.\nهتظهر في أرشيف الشهور، ومش داخلة في عداد الشهر الحالي.`);
+          }
         } catch (e) {
           alert('تعذر حفظ الدفعة: ' + (e.message || e));
         } finally { btn.disabled = false; }
@@ -2539,6 +3134,7 @@
           }
           vipClients = allData;
           await fetchVipPaymentsFromCloud();
+          await fetchVipMonthClosuresFromCloud();
           if (noticeEl) { noticeEl.style.display = 'none'; noticeEl.innerText = ''; }
           const syncEl = document.getElementById('vipSyncStatus');
           if (syncEl) syncEl.innerText = `🟢 VIP متصل (${vipClients.length.toLocaleString('ar-EG')} عميل)`;
@@ -2718,6 +3314,7 @@
         if (canAccessVip() && !vipCleanupActive) {
           tasks.push(fetchVipClientsFromCloud());
         }
+        tasks.push(fetchSettingsFromCloud());
         await Promise.allSettled(tasks);
       }
 
@@ -2796,6 +3393,14 @@
             })
             .subscribe(handleStatus);
 
+          const chVipMonths = supabase
+            .channel('vip_month_closures_sync')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'vip_month_closures' }, () => {
+              if (!canAccessVip()) return;
+              fetchVipMonthClosuresFromCloud();
+            })
+            .subscribe(handleStatus);
+
           const chLogs = supabase
             .channel('activity_logs_sync')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_logs' }, () => {
@@ -2806,7 +3411,7 @@
             })
             .subscribe(handleStatus);
 
-          realtimeChannels = [chClients, chUsers, chVip, chSettings, chVipPayments, chLogs];
+          realtimeChannels = [chClients, chUsers, chVip, chSettings, chVipPayments, chVipMonths, chLogs];
         } catch (e) {
           console.warn("Realtime error:", e);
         }
@@ -3004,11 +3609,11 @@
 
       function maybeShowMonthlyFollowUpPopup() {
         if (!currentUser || currentUser.role === 'vip') return;
-        if (getMonthlyFollowUpsDue().length > 0) {
-          renderMonthlyFollowUpPopup();
-        } else {
-          closeMonthlyFollowUpPopup();
-        }
+        if (!followupPopupSettings.enabled) { closeMonthlyFollowUpPopup(); return; }
+        if (getMonthlyFollowUpsDue().length === 0) { closeMonthlyFollowUpPopup(); return; }
+        if (!shouldShowFollowupPopupNow()) return;
+        markFollowupPopupShown();
+        renderMonthlyFollowUpPopup();
       }
 
       // تصفية العملاء حسب القسم وحسب اليوزر المسجل دخوله
@@ -3724,6 +4329,7 @@
                 console.warn('Session/data refresh temporarily failed; keeping session active:', e);
               } finally { refreshing = false; }
             }
+            fetchSettingsFromCloud();
             setInterval(refreshSessionAndData, 30000);
             window.addEventListener('focus', refreshSessionAndData);
             document.addEventListener('visibilitychange', () => {
@@ -3839,6 +4445,9 @@
 
         document.getElementById('closeMonthlyFollowUpBtn')?.addEventListener('click', closeMonthlyFollowUpPopup);
         document.getElementById('dismissMonthlyFollowUpBtn')?.addEventListener('click', closeMonthlyFollowUpPopup);
+        document.getElementById('followupPopupEnabledInput')?.addEventListener('change', toggleFollowupPopupValueInput);
+        document.getElementById('followupPopupModeSelect')?.addEventListener('change', toggleFollowupPopupValueInput);
+        document.getElementById('btnSaveFollowupPopupSettings')?.addEventListener('click', saveFollowupPopupSettings);
         document.getElementById('closeVipMonthlyFollowUpBtn')?.addEventListener('click', closeVipMonthlyFollowUpPopup);
         document.getElementById('dismissVipMonthlyFollowUpBtn')?.addEventListener('click', closeVipMonthlyFollowUpPopup);
 
@@ -3863,6 +4472,11 @@
         document.getElementById('btnVipImport')?.addEventListener('click', () => { if (canAccessVip()) document.getElementById('vipFileInput').click(); });
         document.getElementById('vipFileInput')?.addEventListener('change', async function(e) { if (e.target.files[0]) await importVipFile(e.target.files[0]); e.target.value = ''; });
         document.getElementById('btnVipExport')?.addEventListener('click', exportVipClients);
+        document.getElementById('btnVipCloseMonth')?.addEventListener('click', closeVipCurrentMonth);
+        document.getElementById('btnVipMonthArchive')?.addEventListener('click', openVipMonthArchive);
+        document.getElementById('closeVipMonthArchiveBtn')?.addEventListener('click', closeVipMonthArchive);
+        document.getElementById('vipPaymentMonth')?.addEventListener('input', updateVipPaymentMonthHint);
+        document.getElementById('vipPaymentMonth')?.addEventListener('change', updateVipPaymentMonthHint);
         document.getElementById('vipSelectAllCheckbox')?.addEventListener('change', function() {
           if (!currentUser || currentUser.role !== 'admin') return;
           const filteredIds = getFilteredVipClients().map(c => String(c.id));
