@@ -602,38 +602,51 @@
       </div>
 
 
-      <!-- ===== عداد مبالغ الشهر (متزامن لكل اليوزرز عبر جدول vip_month_closures) ===== -->
+      <!-- ===== عداد مبالغ VIP (تصفير يدوي + تاريخ بداية تسجيل — متزامن لكل اليوزرز) ===== -->
       <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
           <div class="flex items-start gap-3">
             <span class="text-xl">💰</span>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-sm font-extrabold text-amber-950">عداد مبالغ الشهر</h3>
-                <span id="vipMonthLabel" class="text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">-</span>
-                <span id="vipMonthStatusBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">مفتوح</span>
+                <h3 class="text-sm font-extrabold text-amber-950">عداد مبالغ VIP</h3>
+                <span id="vipCounterCutoffBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">كل الدفعات</span>
               </div>
-              <p id="vipMonthNote" class="text-[11px] text-gray-500 font-semibold mt-1 max-w-xl">
-                الشهور بتتحسب من تاريخ الدفعة نفسه (عمود الشهر في جدول الدفعات)، والدفعات القديمة بتفضل زي ما هي بدون حذف أو تعديل.
+              <p id="vipCounterNote" class="text-[11px] text-gray-500 font-semibold mt-1 max-w-2xl">
+                العداد بيحسب أي دفعة اتسجلت من تاريخ بداية التسجيل، وأي دفعة تاريخها من التاريخ ده. مفيش أي دفعة بتتمسح — اللي برّه العداد بيتحسب لوحده تحت.
               </p>
-              <p id="vipMonthLastClosed" class="text-[11px] text-gray-500 font-semibold mt-1"></p>
+              <p id="vipCounterLastReset" class="text-[11px] text-gray-500 font-semibold mt-1"></p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-4">
-            <div class="text-center bg-amber-50/60 border border-amber-100 rounded-xl px-5 py-2 min-w-[130px]">
-              <div id="vipMonthTotal" class="text-2xl font-extrabold text-amber-900">0 ج.م</div>
-              <div class="text-[11px] text-gray-500 font-bold">إجمالي الشهر</div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="text-center bg-amber-50/60 border border-amber-100 rounded-xl px-5 py-2 min-w-[140px]">
+              <div id="vipCounterTotal" class="text-2xl font-extrabold text-amber-900">0 ج.م</div>
+              <div class="text-[11px] text-gray-500 font-bold">إجمالي العداد</div>
             </div>
-            <div class="text-center bg-gray-50 border border-gray-100 rounded-xl px-5 py-2 min-w-[90px]">
-              <div id="vipMonthCount" class="text-lg font-extrabold text-gray-700">0</div>
-              <div class="text-[11px] text-gray-500 font-bold">عدد الدفعات</div>
+            <div class="text-center bg-gray-50 border border-gray-100 rounded-xl px-4 py-2 min-w-[90px]">
+              <div id="vipCounterCount" class="text-lg font-extrabold text-gray-700">0</div>
+              <div class="text-[11px] text-gray-500 font-bold">دفعة محسوبة</div>
             </div>
-            <div class="flex flex-wrap gap-2 items-center">
-              <button type="button" id="btnVipCloseMonth" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">🔒 اقفل الشهر الحالي</button>
-              <span id="vipMonthAdminOnlyNote" class="text-[10px] font-bold text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1" style="display:none;">🔒 إقفال الشهر للأدمن فقط</span>
-              <button type="button" id="btnVipMonthArchive" class="bg-slate-800 hover:bg-black text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">📚 أرشيف الشهور</button>
+            <div class="text-center bg-rose-50/70 border border-rose-100 rounded-xl px-4 py-2 min-w-[110px]">
+              <div id="vipCounterExcluded" class="text-base font-extrabold text-rose-700">0 ج.م</div>
+              <div class="text-[11px] text-gray-500 font-bold">مستبعد (<span id="vipCounterExcludedCount">0</span> دفعة)</div>
             </div>
           </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-end gap-2.5 border-t border-amber-100 pt-3">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">تاريخ بداية التسجيل</label>
+            <input type="date" id="vipCounterStartDate" class="bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-500">
+          </div>
+          <button type="button" id="btnSaveVipCounterStart" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">💾 حفظ التاريخ</button>
+          <button type="button" id="btnVipResetCounter" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">🔄 تصفير العداد الآن</button>
+          <button type="button" id="btnVipUndoReset" class="bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 px-3 py-2 rounded-xl text-[11px] font-bold transition cursor-pointer" style="display:none;">↩️ إلغاء آخر تصفير</button>
+          <span id="vipCounterAdminNote" class="text-[10px] font-bold text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1" style="display:none;">🔒 التصفير وتغيير التاريخ للأدمن فقط</span>
+          <span class="flex-1"></span>
+          <button type="button" id="btnVipCloseMonth" class="bg-slate-700 hover:bg-black disabled:opacity-50 text-white px-3.5 py-2 rounded-xl text-[11px] font-bold shadow-sm transition cursor-pointer">🔒 اقفل الشهر في الأرشيف</button>
+          <button type="button" id="btnVipMonthArchive" class="bg-slate-900 hover:bg-black text-white px-3.5 py-2 rounded-xl text-[11px] font-bold shadow-sm transition cursor-pointer">📚 أرشيف الشهور</button>
+          <span id="vipMonthAdminOnlyNote" class="text-[10px] font-bold text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1" style="display:none;">🔒 الإقفال للأدمن فقط</span>
         </div>
         <div id="vipMonthSetupNotice" class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-2.5 text-[11px] font-bold mt-3" style="display:none;"></div>
       </div>
@@ -1873,25 +1886,30 @@
         if (!supabase) return;
         try {
           const { data, error } = await supabase.from('crm_settings')
-            .select('key,value').eq('key', FOLLOWUP_POPUP_SETTING_KEY).limit(1);
+            .select('key,value').in('key', [FOLLOWUP_POPUP_SETTING_KEY, VIP_COUNTER_STATE_KEY]);
           if (error) throw error;
-          const row = Array.isArray(data) ? data[0] : data;
-          let parsed = null;
-          if (row && row.value) {
-            if (typeof row.value === 'object') parsed = row.value;
-            else {
-              try { parsed = JSON.parse(String(row.value)); } catch (_) { parsed = null; }
-            }
-          }
-          followupPopupSettings = normalizeFollowupPopupSettings(parsed);
+          const rows = Array.isArray(data) ? data : [];
+          const rowOf = (k) => rows.find(r => String(r.key) === k) || null;
+          const parseValue = (row) => {
+            if (!row || row.value === null || row.value === undefined || row.value === '') return null;
+            if (typeof row.value === 'object') return row.value;
+            try { return JSON.parse(String(row.value)); } catch (_) { return null; }
+          };
+          followupPopupSettings = normalizeFollowupPopupSettings(parseValue(rowOf(FOLLOWUP_POPUP_SETTING_KEY)));
+          vipCounterState = normalizeVipCounterState(parseValue(rowOf(VIP_COUNTER_STATE_KEY)));
           followupPopupSettingsLoaded = true;
           followupPopupSettingsError = '';
+          vipCounterStateLoaded = true;
+          vipCounterStateError = '';
         } catch (e) {
-          followupPopupSettingsError = (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : 'خطأ غير معروف';
+          const msg = (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : 'خطأ غير معروف';
+          followupPopupSettingsError = msg;
+          vipCounterStateError = msg;
           console.warn('crm_settings fetch failed:', e);
         }
         renderFollowupPopupSettingsForm();
         updateFollowupPopupStatusLine();
+        updateVipMonthCounter();
         if (!followupPopupSettings.enabled) closeMonthlyFollowUpPopup();
       }
 
@@ -1910,16 +1928,7 @@
         const btn = document.getElementById('btnSaveFollowupPopupSettings');
         if (btn) btn.disabled = true;
         try {
-          const valueText = JSON.stringify(payload);
-          const { data, error } = await supabase.from('crm_settings').select('key').eq('key', FOLLOWUP_POPUP_SETTING_KEY).limit(1);
-          if (error) throw error;
-          if (Array.isArray(data) && data.length) {
-            const { error: updErr } = await supabase.from('crm_settings').update({ value: valueText }).eq('key', FOLLOWUP_POPUP_SETTING_KEY);
-            if (updErr) throw updErr;
-          } else {
-            const { error: insErr } = await supabase.from('crm_settings').insert([{ key: FOLLOWUP_POPUP_SETTING_KEY, value: valueText }]);
-            if (insErr) throw insErr;
-          }
+          await saveCrmSettingRow(FOLLOWUP_POPUP_SETTING_KEY, payload);
           followupPopupSettings = normalizeFollowupPopupSettings(payload);
           followupPopupSettingsLoaded = true;
           followupPopupSettingsError = '';
@@ -2588,62 +2597,222 @@
         updateVipMonthCounter();
       }
 
+      // ===================== عداد مبالغ VIP: تصفير يدوي + تاريخ بداية تسجيل =====================
+      const VIP_COUNTER_STATE_KEY = 'vip_counter_state';
+      let vipCounterState = { start_date: '', reset_at: '', reset_by: '', updated_by: '', updated_at: '' };
+      let vipCounterStateLoaded = false;
+      let vipCounterStateError = '';
+
+      function normalizeVipCounterState(raw) {
+        const s = { start_date: '', reset_at: '', reset_by: '', updated_by: '', updated_at: '' };
+        if (!raw || typeof raw !== 'object') return s;
+        if (typeof raw.start_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.start_date)) s.start_date = raw.start_date;
+        if (typeof raw.reset_at === 'string' && raw.reset_at) s.reset_at = raw.reset_at;
+        if (raw.reset_by) s.reset_by = String(raw.reset_by);
+        if (raw.updated_by) s.updated_by = String(raw.updated_by);
+        if (raw.updated_at) s.updated_at = String(raw.updated_at);
+        return s;
+      }
+
+      function vipCounterStartTs(state) {
+        const st = state || vipCounterState;
+        if (!st || !st.start_date) return 0;
+        const d = new Date(st.start_date + 'T00:00:00');
+        return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+      }
+
+      function vipCounterResetTs(state) {
+        const st = state || vipCounterState;
+        if (!st || !st.reset_at) return 0;
+        const t = new Date(st.reset_at).getTime();
+        return Number.isNaN(t) ? 0 : t;
+      }
+
+      // دفعة تتحسب في العداد لو: اتسجلت بعد آخر تصفير، AND (اتسجلت من تاريخ البداية OR تاريخها من تاريخ البداية)
+      function vipPaymentCountsInCounter(p, state) {
+        const st = state || vipCounterState;
+        const resetTs = vipCounterResetTs(st);
+        const createdRaw = p && p.created_at ? new Date(p.created_at).getTime() : NaN;
+        const createdTs = Number.isNaN(createdRaw) ? 0 : createdRaw;
+        if (resetTs && createdTs < resetTs) return false;
+        const startTs = vipCounterStartTs(st);
+        if (!startTs) return true;
+        if (createdTs && createdTs >= startTs) return true;
+        let payDate = String((p && p.payment_month) || '').slice(0, 10);
+        if (payDate.length === 7) payDate = payDate + '-01';
+        const payTs = payDate ? new Date(payDate + 'T00:00:00').getTime() : NaN;
+        return !Number.isNaN(payTs) && payTs >= startTs;
+      }
+
+      function vipCounterSummary(state) {
+        const st = state || vipCounterState;
+        let total = 0, count = 0, excludedTotal = 0, excludedCount = 0;
+        vipPayments.forEach(p => {
+          const amt = Number(p.amount) || 0;
+          if (vipPaymentCountsInCounter(p, st)) { total += amt; count += 1; }
+          else { excludedTotal += amt; excludedCount += 1; }
+        });
+        return { total: total, count: count, excludedTotal: excludedTotal, excludedCount: excludedCount };
+      }
+
       function updateVipMonthCounter() {
-        const labelEl = document.getElementById('vipMonthLabel');
-        const totalEl = document.getElementById('vipMonthTotal');
-        const countEl = document.getElementById('vipMonthCount');
-        const badgeEl = document.getElementById('vipMonthStatusBadge');
-        const lastClosedEl = document.getElementById('vipMonthLastClosed');
+        const totalEl = document.getElementById('vipCounterTotal');
+        const countEl = document.getElementById('vipCounterCount');
+        const exclEl = document.getElementById('vipCounterExcluded');
+        const exclCountEl = document.getElementById('vipCounterExcludedCount');
+        const badgeEl = document.getElementById('vipCounterCutoffBadge');
+        const lastResetEl = document.getElementById('vipCounterLastReset');
+        const startInput = document.getElementById('vipCounterStartDate');
+        const resetBtn = document.getElementById('btnVipResetCounter');
+        const undoBtn = document.getElementById('btnVipUndoReset');
+        const saveStartBtn = document.getElementById('btnSaveVipCounterStart');
+        const adminNote = document.getElementById('vipCounterAdminNote');
         const closeBtn = document.getElementById('btnVipCloseMonth');
+        const monthNote = document.getElementById('vipMonthAdminOnlyNote');
         const noticeEl = document.getElementById('vipMonthSetupNotice');
-        if (!labelEl && !totalEl && !closeBtn) return;
+        if (!totalEl && !resetBtn) return;
 
-        const key = vipOpenMonthKey();
-        const payments = vipPaymentsOfMonth(key);
-        const total = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-        const isClosed = vipIsMonthClosed(key);
+        const sum = vipCounterSummary();
+        if (totalEl) totalEl.innerText = vipFormatMoney(sum.total);
+        if (countEl) countEl.innerText = sum.count.toLocaleString('ar-EG');
+        if (exclEl) exclEl.innerText = vipFormatMoney(sum.excludedTotal);
+        if (exclCountEl) exclCountEl.innerText = sum.excludedCount.toLocaleString('ar-EG');
 
-        if (labelEl) labelEl.innerText = vipMonthLabel(key);
-        if (totalEl) totalEl.innerText = vipFormatMoney(total);
-        if (countEl) countEl.innerText = payments.length.toLocaleString('ar-EG');
         if (badgeEl) {
-          badgeEl.innerText = isClosed ? 'مقفول ✓' : 'مفتوح';
-          badgeEl.className = isClosed
-            ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200'
-            : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          const st = vipCounterState.start_date;
+          badgeEl.innerText = st ? `من ${st}` : 'كل الدفعات';
+          badgeEl.className = st
+            ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300'
+            : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200';
         }
-        if (lastClosedEl) {
-          const lastClosed = vipMonthClosures.slice().sort((a, b) => String(b.month).localeCompare(String(a.month)))[0];
-          lastClosedEl.innerText = lastClosed
-            ? `آخر شهر مقفول: ${vipMonthLabel(vipMonthKeyOfDate(lastClosed.month))} — ${vipFormatMoney(lastClosed.total_amount)} — أقفله ${lastClosed.closed_by || '-'}${lastClosed.closed_at ? ` في ${new Date(lastClosed.closed_at).toLocaleString('ar-EG')}` : ''}`
-            : 'مفيش شهور مقفولة لسه — العداد شغال على الشهر الحالي.';
+        if (lastResetEl) {
+          const parts = [];
+          if (vipCounterState.start_date) parts.push(`بداية التسجيل: ${vipCounterState.start_date}`);
+          if (vipCounterState.reset_at) {
+            const when = new Date(vipCounterState.reset_at);
+            parts.push(`آخر تصفير: ${Number.isNaN(when.getTime()) ? vipCounterState.reset_at : when.toLocaleString('ar-EG')}${vipCounterState.reset_by ? ' — ' + vipCounterState.reset_by : ''}`);
+          }
+          lastResetEl.innerText = parts.length ? parts.join(' • ') : 'مفيش تصفير ولا تاريخ بداية — العداد بيحسب كل الدفعات المسجلة.';
         }
 
         const isAdmin = !!(currentUser && currentUser.role === 'admin');
-        const canClose = isAdmin || !VIP_CLOSE_MONTH_ADMIN_ONLY;
-        const adminNote = document.getElementById('vipMonthAdminOnlyNote');
-        if (adminNote) adminNote.style.display = canClose ? 'none' : 'inline-block';
-        if (closeBtn) {
-          closeBtn.style.display = canClose ? '' : 'none';
-          const disabled = !canClose || isClosed || !vipMonthClosuresReady;
-          closeBtn.disabled = disabled;
-          closeBtn.innerText = isClosed ? '✓ الشهر مقفول' : '🔒 اقفل الشهر الحالي';
-          closeBtn.title = !vipMonthClosuresReady
-            ? 'لسه بنجيب حالة الشهور من السحابة'
-            : (isClosed ? 'الشهر ده مقفول بالفعل' : 'يسجل إجمالي الشهر في الأرشيف المشترك ويبدأ شهر جديد من صفر');
-          closeBtn.className = disabled
-            ? 'bg-amber-600/60 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-not-allowed opacity-60'
-            : 'bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer';
+        if (startInput) {
+          if (document.activeElement !== startInput) startInput.value = vipCounterState.start_date || '';
+          startInput.disabled = !isAdmin;
+          startInput.classList.toggle('opacity-50', !isAdmin);
         }
+        if (saveStartBtn) saveStartBtn.style.display = isAdmin ? '' : 'none';
+        if (resetBtn) resetBtn.style.display = isAdmin ? '' : 'none';
+        if (undoBtn) undoBtn.style.display = (isAdmin && vipCounterState.reset_at) ? '' : 'none';
+        if (adminNote) adminNote.style.display = isAdmin ? 'none' : 'inline-block';
+
+        if (closeBtn) {
+          const openKey = vipOpenMonthKey();
+          const isClosed = vipIsMonthClosed(openKey);
+          closeBtn.style.display = isAdmin ? '' : 'none';
+          closeBtn.disabled = !isAdmin || isClosed || !vipMonthClosuresReady;
+          closeBtn.innerText = isClosed ? `✓ ${vipMonthLabel(openKey)} مقفول في الأرشيف` : `🔒 اقفل ${vipMonthLabel(openKey)} في الأرشيف`;
+        }
+        if (monthNote) monthNote.style.display = isAdmin ? 'none' : 'inline-block';
 
         if (noticeEl) {
-          if (vipMonthClosuresError) {
+          const problems = [];
+          if (vipMonthClosuresError) problems.push(`⚠️ جدول أرشيف الشهور (${VIP_MONTH_TABLE}): ${vipMonthClosuresError}`);
+          if (vipCounterStateError) problems.push(`⚠️ إعدادات العداد (${VIP_COUNTER_STATE_KEY}): ${vipCounterStateError}`);
+          if (problems.length) {
             noticeEl.style.display = 'block';
-            noticeEl.innerText = `⚠️ تعذر قراءة جدول أرشيف الشهور (${VIP_MONTH_TABLE}): ${vipMonthClosuresError} — لازم سطر SQL بتاع الجدول يتنفذ في Supabase الأول، وبعدها اعمل تحديث للصفحة. لحد ما ده يحصل، زرار إقفال الشهر مقفول مؤقتًا.`;
+            noticeEl.innerText = problems.join(' — ') + ' — العداد شغال بالدفعات بس من غير التصفير/التاريخ لحد ما المشكلة تتحل.';
           } else {
             noticeEl.style.display = 'none';
             noticeEl.innerText = '';
           }
+        }
+      }
+
+      function errText(e) {
+        return (e && (e.message || e.details || e.hint)) ? String(e.message || e.details || e.hint) : String(e);
+      }
+
+      async function saveCrmSettingRow(key, valueObj) {
+        if (!supabase) throw new Error('لا يوجد اتصال بالسحابة');
+        const valueText = JSON.stringify(valueObj);
+        const { data, error } = await supabase.from('crm_settings').select('key').eq('key', key).limit(1);
+        if (error) throw error;
+        if (Array.isArray(data) && data.length) {
+          const { error: updErr } = await supabase.from('crm_settings').update({ value: valueText }).eq('key', key);
+          if (updErr) throw updErr;
+        } else {
+          const { error: insErr } = await supabase.from('crm_settings').insert([{ key: key, value: valueText }]);
+          if (insErr) throw insErr;
+        }
+      }
+
+      async function saveVipCounterStartDate() {
+        if (!supabase || !currentUser || currentUser.role !== 'admin') return alert('تغيير تاريخ بداية التسجيل للأدمن فقط.');
+        const input = document.getElementById('vipCounterStartDate');
+        const raw = String((input && input.value) || '').trim();
+        if (raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return alert('اكتب تاريخ صحيح (سنة-شهر-يوم).');
+        const next = { start_date: raw, reset_at: vipCounterState.reset_at, reset_by: vipCounterState.reset_by, updated_by: currentUser.username, updated_at: new Date().toISOString() };
+        const before = vipCounterSummary();
+        const after = vipCounterSummary(normalizeVipCounterState(next));
+        const msg = raw
+          ? `بداية التسجيل هتبقى ${raw}.\n\n• أي دفعة تاريخها قبل ${raw} واتسجلت قبل ${raw} مش هتتحسب في العداد.\n• أي دفعة تتسجل من ${raw} أو تاريخها من ${raw} هتتحسب.\n• مفيش أي دفعة هتتمسح، والمستبعد هيظهر تحت العداد.\n\nعداد المبالغ هيبقى ${vipFormatMoney(after.total)} بدل ${vipFormatMoney(before.total)}.\n\nتكمل؟`
+          : `هيتم إلغاء تاريخ بداية التسجيل، والعداد هيرجع يحسب كل الدفعات اللي بعد آخر تصفير (${vipFormatMoney(after.total)}).\n\nتكمل؟`;
+        if (!confirm(msg)) return;
+        const btn = document.getElementById('btnSaveVipCounterStart');
+        if (btn) btn.disabled = true;
+        try {
+          await saveCrmSettingRow(VIP_COUNTER_STATE_KEY, next);
+          vipCounterState = normalizeVipCounterState(next);
+          vipCounterStateLoaded = true;
+          vipCounterStateError = '';
+          updateVipMonthCounter();
+          logActivity('VIP عداد', currentUser.username, '-', `تاريخ بداية التسجيل: ${raw || 'ملغي'} — العداد ${after.total} ج.م`);
+          alert(`✅ تم حفظ تاريخ بداية التسجيل${raw ? ': ' + raw : ' (ملغي)'}.\nعداد المبالغ دلوقتي ${vipFormatMoney(after.total)}.`);
+        } catch (e) {
+          alert('تعذر حفظ التاريخ: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function resetVipCounterNow() {
+        if (!supabase || !currentUser || currentUser.role !== 'admin') return alert('تصفير العداد للأدمن فقط.');
+        const sum = vipCounterSummary();
+        const msg = `هيتم تصفير عداد مبالغ VIP دلوقتي.\n\n• العداد هيبقى صفر من اللحظة دي، وأي دفعة تتسجل بعدها هتتحسب.\n• الدفعات القديمة مش هتتمسح ولا تتعدل — بتفضل في السجل والأرشيف، وبتظهر كـ«مستبعد» تحت العداد (${vipFormatMoney(sum.total)} من ${sum.count} دفعة).\n• الإجمالي الكلي والأرشيف الشهري زي ما هما.\n\nتكمل؟`;
+        if (!confirm(msg)) return;
+        const nowIso = new Date().toISOString();
+        const next = { start_date: vipCounterState.start_date, reset_at: nowIso, reset_by: currentUser.username, updated_by: currentUser.username, updated_at: nowIso };
+        const btn = document.getElementById('btnVipResetCounter');
+        if (btn) btn.disabled = true;
+        try {
+          await saveCrmSettingRow(VIP_COUNTER_STATE_KEY, next);
+          vipCounterState = normalizeVipCounterState(next);
+          vipCounterStateLoaded = true;
+          vipCounterStateError = '';
+          updateVipMonthCounter();
+          logActivity('VIP عداد', currentUser.username, '-', `تصفير العداد عند إجمالي ${sum.total} ج.م (${sum.count} دفعة)`);
+          alert('✅ تم تصفير العداد. الدفعات القديمة زي ما هي في السجل والأرشيف.');
+        } catch (e) {
+          alert('تعذر تصفير العداد: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function undoVipCounterReset() {
+        if (!supabase || !currentUser || currentUser.role !== 'admin') return;
+        if (!confirm('هيتم إلغاء آخر تصفير، والعداد هيرجع يحسب كل الدفعات اللي بعد تاريخ بداية التسجيل. تكمل؟')) return;
+        const next = { start_date: vipCounterState.start_date, reset_at: '', reset_by: '', updated_by: currentUser.username, updated_at: new Date().toISOString() };
+        try {
+          await saveCrmSettingRow(VIP_COUNTER_STATE_KEY, next);
+          vipCounterState = normalizeVipCounterState(next);
+          vipCounterStateLoaded = true;
+          vipCounterStateError = '';
+          updateVipMonthCounter();
+          logActivity('VIP عداد', currentUser.username, '-', 'إلغاء آخر تصفير');
+        } catch (e) {
+          alert('تعذر إلغاء التصفير: ' + errText(e));
         }
       }
 
@@ -2661,12 +2830,12 @@
           const total = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
           const count = payments.length;
           const nextKey = vipMonthAdd(key, 1);
-          const msg = `هتقفل شهر ${vipMonthLabel(key)} — الإجمالي ${vipFormatMoney(total)} (عدد الدفعات: ${count.toLocaleString('ar-EG')}).\n\n`
+          const msg = `هتقفل شهر ${vipMonthLabel(key)} في الأرشيف — الإجمالي ${vipFormatMoney(total)} (عدد الدفعات: ${count.toLocaleString('ar-EG')}).\n\n`
             + `• الإجمالي هيتسجل مرة واحدة في الأرشيف المشترك ويبقى ظاهر لكل اليوزرز.\n`
             + `• الدفعات نفسها مش هتتمسح ولا تتعدل خالص.\n`
-            + `• العداد هيبدأ من صفر على شهر ${vipMonthLabel(nextKey)}.\n`
+            + `• عداد المبالغ مش بيتأثر بالإقفال — بيتحكم فيه زرار التصفير وتاريخ بداية التسجيل.\n`
             + `• أي دفعة تتسجل بعد كده بتاريخ شهر ${vipMonthLabel(key)} هتتحسب كتعديل على الشهر المقفول وتظهر في الأرشيف.\n\n`
-            + `مفيش تراجع تلقائي بعد الإغلاق — تأكد إنك عايز تقفل الشهر دلوقتي.`;
+            + `مفيش تراجع تلقائي بعد الإقفال — تأكد إنك عايز تقفله دلوقتي.`;
           if (!confirm(msg)) return;
           const payload = {
             month: key,
@@ -2686,7 +2855,7 @@
           vipMonthClosuresReady = true;
           await logActivity('VIP إقفال شهر', (currentUser && currentUser.username) || 'system', vipMonthLabel(key), `إقفال شهر ${key} بإجمالي ${total} ج.م (${count} دفعة)`);
           updateVipMonthCounter();
-          alert(`✅ تم إقفال شهر ${vipMonthLabel(key)} بإجمالي ${vipFormatMoney(total)}.\nالعداد دلوقتي على شهر ${vipMonthLabel(nextKey)} من صفر.`);
+          alert(`✅ تم إقفال شهر ${vipMonthLabel(key)} في الأرشيف بإجمالي ${vipFormatMoney(total)}.\nعداد المبالغ زي ما هو — بيتحكم فيه زرار التصفير وتاريخ بداية التسجيل.`);
         } catch (e) {
           alert('تعذر إقفال الشهر: ' + ((e && (e.message || e.details)) || e));
         } finally {
@@ -2782,16 +2951,33 @@
         const el = document.getElementById('vipPaymentMonthHint');
         const input = document.getElementById('vipPaymentMonth');
         if (!el || !input) return;
-        const key = vipMonthKeyOfDate(input.value ? `${input.value}-01` : '');
-        if (!key) { el.style.display = 'none'; return; }
-        el.style.display = 'block';
-        if (vipIsMonthClosed(key)) {
-          el.className = 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-amber-50 text-amber-800 border border-amber-200';
-          el.innerText = `⚠️ شهر ${vipMonthLabel(key)} مقفول: الدفعة هتتسجل كتعديل على الشهر المقفول وهتظهر في الأرشيف، ومش هتدخل في عداد الشهر الحالي.`;
+        const monthKey = vipMonthKeyOfDate(input.value ? `${input.value}-01` : '');
+        if (!monthKey) { el.style.display = 'none'; return; }
+        const parts = [];
+        let warn = false;
+        const startTs = vipCounterStartTs();
+        if (startTs) {
+          const nowTs = Date.now();
+          const payTs = new Date(`${monthKey}-01T00:00:00`).getTime();
+          const willCount = nowTs >= startTs || (!Number.isNaN(payTs) && payTs >= startTs);
+          if (willCount) {
+            parts.push('✅ هتتحسب في عداد المبالغ.');
+          } else {
+            warn = true;
+            parts.push(`⚠️ تاريخ بداية التسجيل ${vipCounterState.start_date}: الدفعة دي هتتسجل عادي بس مش هتتحسب في العداد.`);
+          }
         } else {
-          el.className = 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100';
-          el.innerText = `✅ شهر ${vipMonthLabel(key)} مفتوح: الدفعة هتتحسب في عداد الشهر الحالي.`;
+          parts.push('✅ هتتحسب في عداد المبالغ.');
         }
+        if (vipIsMonthClosed(monthKey)) {
+          warn = true;
+          parts.push(`⚠️ شهر ${vipMonthLabel(monthKey)} مقفول في الأرشيف: هتتسجل كتعديل عليه وهتظهر في الأرشيف.`);
+        }
+        el.style.display = 'block';
+        el.className = warn
+          ? 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-amber-50 text-amber-800 border border-amber-200'
+          : 'text-[11px] font-bold rounded-lg px-2 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100';
+        el.innerText = parts.join(' ');
       }
 
       function updateVipDashboard() {
@@ -4448,6 +4634,9 @@
         document.getElementById('followupPopupEnabledInput')?.addEventListener('change', toggleFollowupPopupValueInput);
         document.getElementById('followupPopupModeSelect')?.addEventListener('change', toggleFollowupPopupValueInput);
         document.getElementById('btnSaveFollowupPopupSettings')?.addEventListener('click', saveFollowupPopupSettings);
+        document.getElementById('btnVipResetCounter')?.addEventListener('click', resetVipCounterNow);
+        document.getElementById('btnSaveVipCounterStart')?.addEventListener('click', saveVipCounterStartDate);
+        document.getElementById('btnVipUndoReset')?.addEventListener('click', undoVipCounterReset);
         document.getElementById('closeVipMonthlyFollowUpBtn')?.addEventListener('click', closeVipMonthlyFollowUpPopup);
         document.getElementById('dismissVipMonthlyFollowUpBtn')?.addEventListener('click', closeVipMonthlyFollowUpPopup);
 
