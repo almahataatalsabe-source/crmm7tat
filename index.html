@@ -901,172 +901,213 @@
   </div>
 
   <!-- Modal: لوحة الأدمن، إدارة اليوزرات وسجل الحركات -->
-  <div id="adminHistoryModal" class="fixed inset-0 bg-black/70 items-center justify-center p-4 z-50" style="display: none;">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl p-6 relative max-h-[92vh] flex flex-col">
-      
+  <div id="adminHistoryModal" class="fixed inset-0 bg-black/70 items-center justify-center p-2 sm:p-4 z-50" style="display: none;">
+    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-6xl max-h-[95vh] sm:max-h-[92vh] flex flex-col overflow-hidden">
+
       <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between pb-4 border-b gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-gray-200 shrink-0">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center text-lg shadow-sm">
-            🛡️
-          </div>
+          <div class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center text-lg shadow-sm">🛡️</div>
           <div>
-            <h3 class="text-base font-bold text-gray-900">لوحة الإدارة، إدارة اليوزرات وسجل الحركات</h3>
-            <p class="text-xs text-gray-500">إدارة اليوزرات وتعديل أسمائهم وتحديد حصص العملاء</p>
+            <h3 class="text-sm sm:text-base font-extrabold text-gray-900">لوحة الإدارة</h3>
+            <p class="text-[11px] sm:text-xs text-gray-500 font-semibold">إدارة اليوزرات والحسابات وإعدادات التنبيه</p>
           </div>
         </div>
-        
         <div class="flex items-center gap-2">
-          <button type="button" id="btnExportLogs" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer">
-            <span>📥</span>
-            <span>تصدير السجل</span>
+          <button type="button" id="btnOpenActivityLogs" class="bg-slate-800 hover:bg-black text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+            <span>📜</span><span>سجل الحركات</span>
+          </button>
+          <button type="button" id="btnExportLogs" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+            <span>📥</span><span>تصدير السجل</span>
           </button>
           <button type="button" id="closeAdminHistoryBtn" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1 cursor-pointer">✕</button>
         </div>
       </div>
 
-      <div class="overflow-y-auto flex-1 space-y-4 py-3 pr-1">
-        <!-- قسم إدارة اليوزرات والتوزيع التلقائي -->
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h4 class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
-              <span>👥</span>
-              <span>إدارة الموظفين وحصص العملاء:</span>
-            </h4>
-            <span class="text-[11px] text-emerald-700 font-semibold">الحصة الفارغة تعني توزيعًا تلقائيًا، والحصة الصفرية توقف إسناد أرقام جديدة. التواصلات السابقة محفوظة.</span>
-          </div>
+      <!-- Body: cards only -->
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4">
 
-          <!-- نموذج إضافة يوزر جديد -->
-          <form id="createCrmUserForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 mb-3">
-            <input type="text" id="newCrmUsername" required placeholder="اليوزر (مثال: user1)" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
-            <input type="password" minlength="10" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
-            <select id="newCrmGender" required class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
-              <option value="">-- اختر القسم (رجال / سيدات / VIP) --</option>
-              <option value="male">رجال (القسم الرجالي)</option>
-              <option value="female">سيدات (قسم السيدات)</option>
-              <option value="vip">⭐ قسم VIP</option>
-            </select>
-            <select id="newCrmRole" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-700 outline-none focus:border-emerald-600 cursor-pointer">
-              <option value="agent">موظف (يستلم حصة أرقام)</option>
-              <option value="admin">مدير نظام (Admin)</option>
-              <option value="vip" disabled>موظف VIP (يُحدد تلقائيًا عند اختيار قسم VIP)</option>
-            </select>
-            <input type="number" id="newCrmQuota" min="0" max="2147483647" step="1" placeholder="الحصة (فارغة = تلقائي)" title="عدد العملاء المسندين، اتركها فارغة للتوزيع التلقائي" class="border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
-            <button type="submit" id="btnSubmitNewCrmUser" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-sm transition cursor-pointer">
-              ➕ إضافة وتقسيم الأرقام
+          <!-- Users -->
+          <div class="admin-card bg-emerald-50/70 border border-emerald-200 rounded-2xl overflow-hidden flex flex-col">
+            <button type="button" class="admin-card-head w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer text-right">
+              <span class="flex items-center gap-2 text-xs font-extrabold text-emerald-950"><span>👥</span><span>إدارة الموظفين وحصص العملاء</span></span>
+              <span class="admin-card-arrow text-emerald-700 text-sm font-bold">▾</span>
             </button>
-          </form>
-
-          <!-- جدول اليوزرات النشطة -->
-          <div class="overflow-x-auto bg-white rounded-xl border border-emerald-100">
-            <table class="w-full text-right text-xs">
-              <thead class="bg-emerald-100/60 text-emerald-950 font-bold">
-                <tr>
-                  <th class="p-2.5">اليوزر (Username)</th>
-                  <th class="p-2.5">حالة تسجيل الدخول</th>
-                  <th class="p-2.5">القسم / النوع</th>
-                  <th class="p-2.5">الصلاحية</th>
-                  <th class="p-2.5">الأرقام المسندة حالياً</th>
-                  <th class="p-2.5 text-center">إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="crmUsersTableBody" class="divide-y divide-gray-100">
-                <tr><td colspan="6" class="text-center p-3 text-gray-400">جاري تحميل اليوزرات...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- بطاقات إدارة كلمات السر السحابية للحسابات الأساسية وحساب VIP -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <span>🔐</span>
-              <span>إعدادات حساب المدير وحساب VIP:</span>
-            </h4>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <!-- بطاقة الأدمن -->
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-2">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-purple-800">👑 حساب المدير (admin)</span>
-                  <span class="text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">المدير العام</span>
-                </div>
-                <div class="mt-2 flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span class="text-xs text-gray-500 font-semibold">الباسورد:</span>
-                  <span class="font-mono text-xs font-extrabold text-slate-900" id="displayAdminPass">غير معروضة</span>
-                </div>
+            <div class="admin-card-body px-4 pb-4 space-y-3">
+              <p class="text-[11px] text-emerald-800 font-semibold">الحصة الفارغة = توزيع تلقائي، والصفرية توقف الإسناد. التواصلات السابقة محفوظة.</p>
+              <form id="createCrmUserForm" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                <input type="text" id="newCrmUsername" required placeholder="اليوزر (مثال: user1)" dir="ltr" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
+                <input type="password" minlength="10" id="newCrmPassword" required placeholder="كلمة المرور" dir="ltr" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-emerald-600 text-left font-mono">
+                <select id="newCrmGender" required class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-800 outline-none focus:border-emerald-600 cursor-pointer">
+                  <option value="">-- اختر القسم --</option>
+                  <option value="male">رجال (القسم الرجالي)</option>
+                  <option value="female">سيدات (قسم السيدات)</option>
+                  <option value="vip">⭐ قسم VIP</option>
+                </select>
+                <select id="newCrmRole" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-gray-800 outline-none focus:border-emerald-600 cursor-pointer">
+                  <option value="agent">موظف (يستلم حصة أرقام)</option>
+                  <option value="admin">مدير نظام (Admin)</option>
+                  <option value="vip" disabled>موظف VIP (تلقائي مع قسم VIP)</option>
+                </select>
+                <input type="number" id="newCrmQuota" min="0" max="2147483647" step="1" placeholder="الحصة (فارغة = تلقائي)" title="عدد العملاء المسندين، اتركها فارغة للتوزيع التلقائي" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+                <button type="submit" id="btnSubmitNewCrmUser" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl shadow-sm transition cursor-pointer">
+                  ➕ إضافة وتقسيم الأرقام
+                </button>
+              </form>
+              <div class="overflow-x-auto bg-white rounded-xl border border-emerald-100">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-emerald-100/70 text-emerald-950 font-bold">
+                    <tr>
+                      <th class="p-2.5">اليوزر</th>
+                      <th class="p-2.5 hidden sm:table-cell">تسجيل الدخول</th>
+                      <th class="p-2.5 hidden sm:table-cell">القسم</th>
+                      <th class="p-2.5">الصلاحية</th>
+                      <th class="p-2.5">الأرقام المسندة</th>
+                      <th class="p-2.5 text-center">إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crmUsersTableBody" class="divide-y divide-gray-100">
+                    <tr><td colspan="6" class="text-center p-3 text-gray-400">جاري تحميل اليوزرات...</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <button type="button" id="btnChangeAdminPass" class="w-full bg-slate-800 hover:bg-black text-white text-xs font-bold py-1.5 rounded-lg transition cursor-pointer">
-                ✏️ تعديل باسورد الأدمن
+            </div>
+          </div>
+
+          <!-- Right column: accounts + settings -->
+          <div class="flex flex-col gap-4 min-w-0">
+
+            <!-- Accounts -->
+            <div class="admin-card bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" class="admin-card-head w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer text-right">
+                <span class="flex items-center gap-2 text-xs font-extrabold text-slate-900"><span>🔐</span><span>حساب المدير وحساب VIP</span></span>
+                <span class="admin-card-arrow text-slate-700 text-sm font-bold">▾</span>
               </button>
+              <div class="admin-card-body px-4 pb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+
+                  <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-purple-800">👑 حساب المدير</span>
+                      <span class="text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">المدير العام</span>
+                    </div>
+                    <div>
+                      <div class="text-[11px] font-bold text-gray-700 mb-1">كلمة المرور الحالية</div>
+                      <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        <span class="text-[11px] text-gray-500 font-semibold">admin</span>
+                        <span class="font-mono text-xs font-extrabold text-slate-900" id="displayAdminPass">غير معروضة</span>
+                      </div>
+                    </div>
+                    <button type="button" id="btnChangeAdminPass" class="mt-auto w-full bg-slate-800 hover:bg-black text-white text-xs font-bold py-2 rounded-lg transition cursor-pointer">
+                      ✏️ تعديل باسورد الأدمن
+                    </button>
+                  </div>
+
+                  <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 shadow-sm flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-amber-900">⭐ حساب قسم VIP</span>
+                      <label class="flex items-center gap-1 text-[10px] font-bold text-amber-800 cursor-pointer">
+                        <input type="checkbox" id="vipEnabledInput" class="accent-amber-500">
+                        مفعل
+                      </label>
+                    </div>
+                    <div class="space-y-2">
+                      <div>
+                        <div class="text-[11px] font-bold text-gray-700 mb-1">الاسم الظاهر</div>
+                        <input type="text" id="vipDisplayNameInput" placeholder="مثال: فريق VIP" class="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-xs outline-none bg-white focus:border-amber-500">
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                        <div>
+                          <div class="text-[11px] font-bold text-gray-700 mb-1">اليوزر</div>
+                          <input type="text" id="vipUsernameInput" placeholder="vip" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
+                        </div>
+                        <div>
+                          <div class="text-[11px] font-bold text-gray-700 mb-1">الباسورد</div>
+                          <input type="password" id="vipPasswordInput" placeholder="••••••••" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" id="btnSaveVipUser" class="mt-auto w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2 rounded-lg transition cursor-pointer">
+                      💾 حفظ / تعديل حساب VIP
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <!-- بطاقة حساب VIP -->
-            <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 shadow-sm flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-900">⭐ حساب قسم VIP</span>
-                <label class="flex items-center gap-1 text-[10px] font-bold text-amber-800 cursor-pointer">
-                  <input type="checkbox" id="vipEnabledInput" class="accent-amber-500">
-                  مفعل
-                </label>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" id="vipDisplayNameInput" placeholder="الاسم الظاهر" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500">
-                <input type="text" id="vipUsernameInput" placeholder="اليوزر" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
-                <input type="password" id="vipPasswordInput" placeholder="الباسورد" dir="ltr" class="w-full border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs outline-none bg-white focus:border-amber-500 text-left font-mono">
-              </div>
-              <button type="button" id="btnSaveVipUser" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-1.5 rounded-lg transition cursor-pointer">
-                💾 حفظ / تعديل حساب VIP
+            <!-- Popup settings -->
+            <div class="admin-card bg-indigo-50 border border-indigo-200 rounded-2xl overflow-hidden">
+              <button type="button" class="admin-card-head w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer text-right">
+                <span class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 flex-wrap min-w-0">
+                  <span>🔔</span>
+                  <span>ظهور نافذة تذكير المتابعة الشهرية</span>
+                  <span id="followupPopupSettingsStatus" class="text-[10px] font-bold text-indigo-800 bg-white/80 border border-indigo-200 rounded-lg px-2 py-0.5">جاري التحميل...</span>
+                </span>
+                <span class="admin-card-arrow text-indigo-700 text-sm font-bold">▾</span>
               </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- بطاقة إعدادات ظهور نافذة تذكير المتابعة الشهرية -->
-        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <h4 class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-              <span>🔔</span>
-              <span>ظهور نافذة تذكير المتابعة الشهرية (القسم الرجالي / السيدات)</span>
-            </h4>
-            <span id="followupPopupSettingsStatus" class="text-[10px] font-bold text-indigo-800 bg-white/70 border border-indigo-200 rounded-lg px-2 py-1">جاري تحميل الإعدادات...</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-            <label class="flex items-center gap-2 bg-white border border-indigo-200 rounded-xl px-3 py-2.5 cursor-pointer">
-              <input type="checkbox" id="followupPopupEnabledInput" class="accent-indigo-600 w-4 h-4">
-              <span class="text-xs font-bold text-gray-700">تفعيل ظهور النافذة</span>
-            </label>
-            <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">كل قد إيه تظهر</label>
-              <select id="followupPopupModeSelect" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold text-gray-700 outline-none focus:border-indigo-500 cursor-pointer">
-                <option value="every_load">كل مرة أفتح الصفحة</option>
-                <option value="daily">مرة واحدة في اليوم</option>
-                <option value="hours">كل عدد ساعات</option>
-                <option value="days">كل عدد أيام</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">الرقم</label>
-              <div class="flex items-center gap-2">
-                <input type="number" id="followupPopupValueInput" min="1" max="10000" step="1" value="1" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-indigo-500">
-                <span id="followupPopupValueUnit" class="text-xs font-bold text-gray-600 min-w-[32px]">ساعة</span>
+              <div class="admin-card-body px-4 pb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="flex items-center gap-2 bg-white border border-indigo-200 rounded-xl px-3 py-2.5 cursor-pointer sm:col-span-2">
+                    <input type="checkbox" id="followupPopupEnabledInput" class="accent-indigo-600 w-4 h-4">
+                    <span class="text-xs font-bold text-gray-800">تفعيل ظهور النافذة</span>
+                  </label>
+                  <div>
+                    <label class="block text-[11px] font-bold text-gray-700 mb-1">كل قد إيه تظهر</label>
+                    <select id="followupPopupModeSelect" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold text-gray-800 outline-none focus:border-indigo-500 cursor-pointer">
+                      <option value="every_load">كل مرة أفتح الصفحة</option>
+                      <option value="daily">مرة واحدة في اليوم</option>
+                      <option value="hours">كل عدد ساعات</option>
+                      <option value="days">كل عدد أيام</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-gray-700 mb-1">الرقم</label>
+                    <div class="flex items-center gap-2">
+                      <input type="number" id="followupPopupValueInput" min="1" max="10000" step="1" value="1" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold outline-none focus:border-indigo-500">
+                      <span id="followupPopupValueUnit" class="text-xs font-bold text-gray-700 min-w-[32px]">ساعة</span>
+                    </div>
+                  </div>
+                  <button type="button" id="btnSaveFollowupPopupSettings" class="sm:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer">💾 حفظ إعدادات الظهور</button>
+                </div>
+                <p class="text-[11px] text-indigo-900/80 font-semibold mt-2">
+                  بيتحكم في ظهور النافذة بس — قائمة «مين محتاج متابعة» مش بتتغير. بيتحفظ في السحابة وبيطبق على كل اليوزرز.
+                </p>
               </div>
             </div>
-            <button type="button" id="btnSaveFollowupPopupSettings" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer">💾 حفظ إعدادات الظهور</button>
           </div>
-          <p class="text-[11px] text-indigo-900/80 font-semibold mt-2">
-            الإعداد ده بيتحكم في ظهور النافذة بس — قائمة «مين محتاج متابعة» نفسها مش بتتغير. بيتحفظ في السحابة وبيطبق على كل اليوزرز، و«آخر مرة ظهرت» بتتسجل على جهاز كل يوزر.
-          </p>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Filters for Logs -->
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
-          <input type="text" id="logSearchInput" placeholder="بحث في السجل (اليوزر، العميل، التفاصيل)..." class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
-          
-          <select id="logActionFilter" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
+  <!-- Modal: سجل الحركات -->
+  <div id="activityLogsModal" class="fixed inset-0 bg-black/70 items-center justify-center p-2 sm:p-4 z-[55]" style="display:none;">
+    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-6xl h-[92vh] sm:h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-gray-200 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-slate-800 text-white rounded-xl flex items-center justify-center text-base">📜</div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-gray-900">سجل الحركات</h3>
+            <p class="text-[11px] text-gray-500 font-semibold">كل العمليات اللي اتعملت على المنصة — الأحدث الأول</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnExportLogsModal" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+            <span>📥</span><span>تصدير السجل</span>
+          </button>
+          <button type="button" id="closeActivityLogsBtn" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 p-3 bg-gray-50 border-b border-gray-100 shrink-0">
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">بحث</label>
+          <input type="text" id="logSearchInput" placeholder="يوزر، عميل، تفاصيل..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none bg-white focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">نوع الحركة</label>
+          <select id="logActionFilter" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
             <option value="">كل أنواع الحركات</option>
             <option value="تغيير حالة">تغيير حالة</option>
             <option value="إضافة عميل">إضافة عميل</option>
@@ -1085,36 +1126,43 @@
             <option value="VIP دفعة شهرية">VIP دفعة شهرية</option>
             <option value="VIP واتساب">VIP واتساب</option>
             <option value="VIP حذف متعدد">VIP حذف متعدد</option>
+            <option value="VIP عداد">VIP عداد</option>
           </select>
-
-          <select id="logEmployeeFilter" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">اليوزر</label>
+          <select id="logEmployeeFilter" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none bg-white focus:border-blue-500 cursor-pointer">
             <option value="">كل اليوزرات</option>
           </select>
-          <input type="date" id="logDateFrom" title="من تاريخ" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
-          <input type="date" id="logDateTo" title="إلى تاريخ" class="border border-gray-200 rounded-lg px-3 py-1.5 text-xs outline-none bg-white focus:border-blue-500">
         </div>
-
-        <!-- Logs Table -->
-        <div class="overflow-x-auto border border-gray-100 rounded-xl max-h-64">
-          <table class="w-full text-right text-xs">
-            <thead class="bg-gray-100 text-gray-700 font-bold sticky top-0">
-              <tr>
-                <th class="p-3">التوقيت والتاريخ</th>
-                <th class="p-3">اليوزر</th>
-                <th class="p-3">نوع الحركة</th>
-                <th class="p-3">العميل المستهدف</th>
-                <th class="p-3.5">التفاصيل والتغيير</th>
-              </tr>
-            </thead>
-            <tbody id="adminLogsTableBody" class="divide-y divide-gray-100">
-            </tbody>
-          </table>
-          <div id="emptyLogsState" class="text-center py-10 text-gray-400" style="display: none;">
-            لا توجد حركات مسجلة حتى الآن.
-          </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">من تاريخ</label>
+          <input type="date" id="logDateFrom" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none bg-white focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">إلى تاريخ</label>
+          <input type="date" id="logDateTo" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs outline-none bg-white focus:border-blue-500">
         </div>
       </div>
 
+      <div class="flex-1 min-h-0 overflow-auto">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-gray-100 text-gray-800 font-bold sticky top-0 z-10 shadow-sm">
+            <tr>
+              <th class="p-3 whitespace-nowrap">التاريخ والوقت</th>
+              <th class="p-3">اليوزر</th>
+              <th class="p-3">نوع الحركة</th>
+              <th class="p-3">العميل المستهدف</th>
+              <th class="p-3">التفاصيل والتغيير</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogsTableBody" class="divide-y divide-gray-100">
+          </tbody>
+        </table>
+        <div id="emptyLogsState" class="text-center py-10 text-gray-400" style="display: none;">
+          لا توجد حركات مسجلة حتى الآن.
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1499,11 +1547,11 @@
         ${escapeHtml(u.username)}
       </td>
 
-      <td class="p-2.5 text-xs">
+      <td class="p-2.5 text-xs hidden sm:table-cell">
         ${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}
       </td>
 
-      <td class="p-2.5">
+      <td class="p-2.5 hidden sm:table-cell">
         ${u.role === 'vip' ? '⭐ VIP' : (u.gender === 'female' ? 'سيدات' : 'رجال')}
       </td>
 
@@ -3691,8 +3739,8 @@
           const chLogs = supabase
             .channel('activity_logs_sync')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_logs' }, () => {
-              const modal = document.getElementById('adminHistoryModal');
-              if (modal && modal.style.display === 'flex' && currentUser?.role === 'admin') {
+              const logsModal = document.getElementById('activityLogsModal');
+              if (logsModal && logsModal.style.display === 'flex' && currentUser && currentUser.role === 'admin') {
                 fetchActivityLogs();
               }
             })
@@ -4355,8 +4403,14 @@
         filtered.forEach(log => {
           const tr = document.createElement('tr');
           tr.className = 'border-b border-gray-100 hover:bg-gray-50';
+          const logDate = parseActivityDate(log);
+          const logDateText = logDate ? logDate.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : (log.timestamp || '-');
+          const logTimeText = logDate ? logDate.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
           tr.innerHTML = `
-            <td class="p-3 text-gray-500 font-mono text-[11px] whitespace-nowrap">${escapeHtml(log.timestamp || (log.created_at ? new Date(log.created_at).toLocaleString('ar-EG') : '-'))}</td>
+            <td class="p-3 text-[11px] whitespace-nowrap leading-4">
+              <div class="font-bold text-gray-800">${escapeHtml(logDateText)}</div>
+              <div class="text-gray-500 font-mono">${escapeHtml(logTimeText)}</div>
+            </td>
             <td class="p-3 font-mono font-bold text-gray-800">${escapeHtml(log.employee || '-')}</td>
             <td class="p-3">${getActionBadge(log.action_type)}</td>
             <td class="p-3 font-semibold text-blue-700">${escapeHtml(log.client_name || '-')}</td>
@@ -4808,6 +4862,24 @@
         });
 
         document.getElementById('closeAdminHistoryBtn').addEventListener('click', () => { document.getElementById('adminHistoryModal').style.display = 'none'; });
+
+        document.getElementById('btnOpenActivityLogs')?.addEventListener('click', async function() {
+          document.getElementById('activityLogsModal').style.display = 'flex';
+          try { await fetchActivityLogs(); } catch (_) {}
+        });
+        document.getElementById('closeActivityLogsBtn')?.addEventListener('click', () => { document.getElementById('activityLogsModal').style.display = 'none'; });
+        document.getElementById('btnExportLogsModal')?.addEventListener('click', () => { document.getElementById('btnExportLogs').click(); });
+
+        document.querySelectorAll('#adminHistoryModal .admin-card-head').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            const card = this.closest('.admin-card');
+            const body = card ? card.querySelector('.admin-card-body') : null;
+            const arrow = this.querySelector('.admin-card-arrow');
+            if (!body) return;
+            const collapsed = body.classList.toggle('hidden');
+            if (arrow) arrow.innerText = collapsed ? '▸' : '▾';
+          });
+        });
 
         document.getElementById('btnChangeAdminPass').addEventListener('click', async function(){
           const password=prompt('كلمة المرور الجديدة لحسابك (10 خانات على الأقل):');
