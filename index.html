@@ -217,6 +217,82 @@
     }
   
 .agent-restricted #btnRemoveDuplicates,.agent-restricted #btnBulkDelete,.agent-restricted .del-btn,.agent-restricted #btnImport {display:none !important;}
+/* ================= لوحة التحكم الشاملة (Admin Ext) ================= */
+#saModal, #saClientDialog, #saUserDialog { font-family: 'Cairo', sans-serif; }
+#saModal button, #saClientDialog button, #saUserDialog button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-weight: 700; white-space: nowrap; line-height: 1.2;
+}
+.sa-tab {
+  padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 800;
+  color: #475569; background: #fff; border: 1px solid #e2e8f0; cursor: pointer;
+}
+.sa-tab:hover { background: #f8fafc; color: #0f172a; }
+.sa-tab.sa-tab-active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.25); }
+.sa-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; }
+.sa-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.sa-card-title { font-size: 12px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+.sa-hint { font-size: 10.5px; font-weight: 600; color: #64748b; line-height: 1.5; }
+.sa-input, .sa-select, .sa-textarea {
+  width: 100%; background: #fff; border: 1px solid #dbe2ea; border-radius: 10px;
+  padding: 7px 9px; font-size: 12px; font-weight: 600; color: #0f172a; outline: none;
+}
+.sa-input:focus, .sa-select:focus, .sa-textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.12); }
+.sa-textarea { resize: vertical; line-height: 1.6; }
+.sa-label { display: block; font-size: 10.5px; font-weight: 800; color: #475569; margin-bottom: 3px; }
+.sa-btn { border-radius: 10px; padding: 7px 11px; font-size: 11.5px; border: 1px solid transparent; cursor: pointer; }
+.sa-btn-primary { background: #4338ca; color: #fff; }
+.sa-btn-primary:hover { background: #3730a3; }
+.sa-btn-dark { background: #0f172a; color: #fff; }
+.sa-btn-dark:hover { background: #000; }
+.sa-btn-green { background: #059669; color: #fff; }
+.sa-btn-green:hover { background: #047857; }
+.sa-btn-amber { background: #d97706; color: #fff; }
+.sa-btn-amber:hover { background: #b45309; }
+.sa-btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.sa-btn-danger:hover { background: #fecaca; }
+.sa-btn-ghost { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+.sa-btn-ghost:hover { background: #e2e8f0; }
+.sa-btn-xs { padding: 4px 7px; font-size: 10.5px; border-radius: 8px; }
+.sa-table { width: 100%; border-collapse: collapse; text-align: right; }
+.sa-table th {
+  position: sticky; top: 0; z-index: 1; background: #f1f5f9; color: #334155;
+  font-size: 10.5px; font-weight: 800; padding: 6px 8px; white-space: nowrap;
+  border-bottom: 1px solid #e2e8f0;
+}
+.sa-table td { padding: 5px 8px; font-size: 11.5px; font-weight: 600; color: #1e293b; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.sa-table tbody tr:hover { background: #f8fafc; }
+.sa-table .sa-name { font-weight: 800; color: #0f172a; }
+.sa-table .sa-sub { font-size: 10px; font-weight: 600; color: #64748b; }
+.sa-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.sa-badge-men { background: #eff6ff; color: #1d4ed8; }
+.sa-badge-women { background: #fdf2f8; color: #be185d; }
+.sa-badge-vip { background: #fffbeb; color: #b45309; }
+.sa-badge-done { background: #ecfdf5; color: #047857; }
+.sa-badge-pending { background: #f1f5f9; color: #475569; }
+.sa-badge-warn { background: #fef3c7; color: #b45309; }
+.sa-badge-bad { background: #fee2e2; color: #b91c1c; }
+.sa-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.sa-inline-status { padding: 3px 5px; font-size: 10.5px; border-radius: 8px; border: 1px solid #dbe2ea; background: #fff; font-weight: 700; max-width: 92px; }
+.sa-pkg-row { display: grid; grid-template-columns: 1fr 110px 34px; gap: 6px; align-items: center; }
+.sa-grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) { .sa-grid2 { grid-template-columns: 1fr 1fr; } }
+.sa-empty { text-align: center; color: #94a3b8; font-size: 11.5px; font-weight: 700; padding: 14px; }
+#saNoticeBanner button { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 9px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.sa-pane { display: none; }
+.sa-pane.sa-pane-active { display: block; }
+.sa-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; }
+.sa-kpi b { display: block; font-size: 15px; color: #0f172a; }
+.sa-kpi span { font-size: 10px; font-weight: 700; color: #64748b; }
+@media (max-width: 640px) {
+  .sa-table th, .sa-table td { padding: 4px 5px; font-size: 10.5px; }
+  .sa-inline-status { max-width: 74px; font-size: 10px; padding: 2px 3px; }
+  .sa-btn-xs { padding: 4px 5px; font-size: 10px; }
+  .sa-row-actions { gap: 3px; }
+  .sa-card { padding: 9px; }
+  #saModal .sa-tab { padding: 6px 10px; font-size: 11px; }
+}
+
 </style>
 </head>
 <body class="bg-gray-50 text-gray-800 p-4 md:p-6 min-h-screen">
@@ -268,6 +344,13 @@
 
   <!-- ================= 2. واجهة النظام الرئيسية ================= -->
   <div id="mainApp" class="max-w-7xl mx-auto space-y-5" style="display: none;">
+  <!-- ================= شريط تنبيه عام (بيتحكم فيه الأدمن) ================= -->
+  <div id="saNoticeBanner" style="display:none;" class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-2.5 text-xs font-extrabold flex items-center justify-between gap-3">
+    <span id="saNoticeText" class="flex items-center gap-2">📢</span>
+    <button type="button" id="saNoticeClose" title="إغلاق">✕</button>
+  </div>
+
+
 
     <!-- عنصر رفع الملفات -->
     <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" style="display: none;">
@@ -581,6 +664,7 @@
               <span class="text-2xl">⭐</span>
               <h2 class="text-xl font-extrabold text-amber-900">قسم VIP</h2>
               <span id="vipSyncStatus" class="text-[11px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">خاص بالإدارة والمستخدم المصرح</span>
+              <button type="button" id="btnVipMonthlyReport" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm transition cursor-pointer">📊 التقرير الشهري</button>
             </div>
             <p class="text-xs text-amber-800/80 mt-2 font-semibold">قاعدة بيانات منفصلة لعملاء VIP مع متابعة واتساب وحالة الدعم.</p>
           </div>
@@ -721,18 +805,18 @@
 
       <div class="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table id="vipTable" class="text-right text-sm">
+          <table id="vipTable" class="text-right text-sm w-full min-w-[780px]">
             <thead class="bg-amber-50 text-amber-950 text-xs font-bold">
               <tr>
-                <th class="p-3.5 text-center"><input type="checkbox" id="vipSelectAllCheckbox" class="w-4 h-4 accent-amber-500 cursor-pointer" title="تحديد كل النتائج الظاهرة"></th>
-                <th class="p-3.5">#</th>
-                <th class="p-3.5">الاسم</th>
-                <th class="p-3.5">الرقم</th>
-                <th class="p-3.5">التواصل واتس اب</th>
-                <th class="p-3.5">حالة الدعم</th>
-                <th class="p-3.5">المبلغ</th>
-                <th class="p-3.5">تاريخ الإضافة</th>
-                <th class="p-3.5 text-center">إجراءات</th>
+                <th class="px-2 py-2 text-center w-8"><input type="checkbox" id="vipSelectAllCheckbox" class="w-4 h-4 accent-amber-500 cursor-pointer" title="تحديد كل النتائج الظاهرة"></th>
+                <th class="px-2 py-2 w-8">#</th>
+                <th class="px-2 py-2">الاسم</th>
+                <th class="px-2 py-2 w-[11rem]">الرقم</th>
+                <th class="px-2 py-2 w-[7.5rem]">التواصل واتس اب</th>
+                <th class="px-2 py-2 w-[7.5rem]">حالة الدعم</th>
+                <th class="px-2 py-2 w-[9rem]">المبلغ</th>
+                <th class="px-2 py-2 w-[6.5rem]">تاريخ الإضافة</th>
+                <th class="px-2 py-2 w-[5rem] text-center">إجراءات</th>
               </tr>
             </thead>
             <tbody id="vipTableBody" class="divide-y divide-gray-100"></tbody>
@@ -914,6 +998,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" id="saBtnOpenFromAdmin" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
+            <span>🧰</span><span>لوحة التحكم الشاملة</span>
+          </button>
           <button type="button" id="btnOpenActivityLogs" class="bg-slate-800 hover:bg-black text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer">
             <span>📜</span><span>سجل الحركات</span>
           </button>
@@ -926,10 +1013,10 @@
 
       <!-- Body: cards only -->
       <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4 items-start">
 
           <!-- Users -->
-          <div class="admin-card bg-emerald-50/70 border border-emerald-200 rounded-2xl overflow-hidden flex flex-col">
+          <div id="adminUsersCard" class="admin-card bg-emerald-50/70 border border-emerald-200 rounded-2xl overflow-hidden flex flex-col">
             <button type="button" class="admin-card-head w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer text-right">
               <span class="flex items-center gap-2 text-xs font-extrabold text-emerald-950"><span>👥</span><span>إدارة الموظفين وحصص العملاء</span></span>
               <span class="admin-card-arrow text-emerald-700 text-sm font-bold">▾</span>
@@ -955,28 +1042,16 @@
                   ➕ إضافة وتقسيم الأرقام
                 </button>
               </form>
-              <div class="overflow-x-auto bg-white rounded-xl border border-emerald-100">
-                <table class="w-full text-right text-xs">
-                  <thead class="bg-emerald-100/70 text-emerald-950 font-bold">
-                    <tr>
-                      <th class="p-2.5">اليوزر</th>
-                      <th class="p-2.5 hidden sm:table-cell">تسجيل الدخول</th>
-                      <th class="p-2.5 hidden sm:table-cell">القسم</th>
-                      <th class="p-2.5">الصلاحية</th>
-                      <th class="p-2.5">الأرقام المسندة</th>
-                      <th class="p-2.5 text-center">إجراءات</th>
-                    </tr>
-                  </thead>
-                  <tbody id="crmUsersTableBody" class="divide-y divide-gray-100">
-                    <tr><td colspan="6" class="text-center p-3 text-gray-400">جاري تحميل اليوزرات...</td></tr>
-                  </tbody>
-                </table>
+              <div id="adminUsersListScroll" class="bg-white rounded-xl border border-emerald-100 overflow-hidden lg:overflow-y-auto">
+                <div id="crmUsersTableBody" class="divide-y divide-gray-100">
+                  <div class="text-center p-3 text-gray-400 text-xs">جاري تحميل اليوزرات...</div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Right column: accounts + settings -->
-          <div class="flex flex-col gap-4 min-w-0">
+          <div id="adminLeftCol" class="flex flex-col gap-4 min-w-0">
 
             <!-- Accounts -->
             <div class="admin-card bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
@@ -1354,6 +1429,486 @@
           </tbody>
         </table>
       </div>
+      <p id="monthlyReportFooter" class="text-[11px] text-gray-500 font-semibold mt-3">بيتحسب لحظيًا من سجل الحركات.</p>
+    </div>
+  </div>
+
+  <!-- ================= Modal: لوحة التحكم الشاملة ================= -->
+  <div id="saModal" class="fixed inset-0 bg-black/70 items-center justify-center p-2 sm:p-4 z-[80]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[1180px] max-h-[94vh] flex flex-col overflow-hidden">
+
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-gray-200 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 bg-slate-900 text-white rounded-xl flex items-center justify-center text-base">🧰</div>
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-900">لوحة التحكم الشاملة</h3>
+            <p class="text-[10.5px] text-gray-500 font-bold" id="saSubtitle">تعديل كل حاجة في المنصة — كل تعديل بيتحفظ في السحابة وبيظهر لكل اليوزرز فورًا</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="saBtnRefresh" class="sa-btn sa-btn-ghost">🔄 تحديث البيانات</button>
+          <button type="button" id="saBtnBackup" class="sa-btn sa-btn-green">💾 نسخة احتياطية</button>
+          <button type="button" id="saBtnClose" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-2 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-1.5 px-3 py-2 border-b border-gray-200 bg-gray-50 overflow-x-auto shrink-0">
+        <button type="button" class="sa-tab sa-tab-active" data-sa-tab="clients">👥 العملاء</button>
+        <button type="button" class="sa-tab" data-sa-tab="payments">💳 الدفعات والتواصل</button>
+        <button type="button" class="sa-tab" data-sa-tab="users">🔑 اليوزرات</button>
+        <button type="button" class="sa-tab" data-sa-tab="content">📝 محتوى الصفحة</button>
+        <button type="button" class="sa-tab" data-sa-tab="settings">⚙️ الإعدادات العامة</button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4 bg-gray-50/60" id="saBody">
+
+        <!-- ============ 1) العملاء ============ -->
+        <div id="saPaneClients" class="sa-pane sa-pane-active">
+          <div class="sa-card">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <input type="text" id="saClientSearch" class="sa-input" style="flex:1 1 220px;min-width:180px;" placeholder="بحث بالاسم أو الرقم أو الملاحظات...">
+              <select id="saClientSectionFilter" class="sa-select" style="width:auto;">
+                <option value="all">كل الأقسام</option>
+                <option value="men">القسم الرجالي</option>
+                <option value="women">قسم السيدات</option>
+              </select>
+              <select id="saClientStatusFilter" class="sa-select" style="width:auto;">
+                <option value="all">كل حالات التواصل</option>
+                <option value="لم يتم">لم يتم</option>
+                <option value="تم">تم</option>
+                <option value="لم يرد">لم يرد</option>
+                <option value="تذكير">تذكير</option>
+                <option value="متابعة">متابعة</option>
+              </select>
+              <span class="sa-badge sa-badge-men" id="saClientCount">0 عميل</span>
+              <button type="button" id="saBtnAddClient" class="sa-btn sa-btn-primary w-full sm:w-auto">➕ إضافة عميل</button>
+            </div>
+            <div class="overflow-auto rounded-xl border border-gray-200" style="max-height:calc(94vh - 265px);min-height:300px;">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>العميل</th>
+                    <th>القسم</th>
+                    <th>حالة التواصل</th>
+                    <th>المبلغ</th>
+                    <th class="hidden md:table-cell">اليوزر</th>
+                    <th class="hidden md:table-cell">آخر تواصل</th>
+                    <th style="text-align:center;">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="saClientsBody">
+                  <tr><td colspan="7" class="sa-empty">جاري التحميل...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+              <span class="sa-hint" id="saClientsPagerInfo">-</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="saClientsPrev" class="sa-btn sa-btn-ghost sa-btn-xs">السابق</button>
+                <button type="button" id="saClientsNext" class="sa-btn sa-btn-ghost sa-btn-xs">التالي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 2) الدفعات والتواصل ============ -->
+        <div id="saPanePayments" class="sa-pane">
+          <div class="sa-grid2">
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">💵 تسجيل دفعة — عميل عادي</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">العميل</label>
+                  <input type="text" id="saPayClientInput" list="saClientDatalist" class="sa-input" placeholder="اكتب اسم العميل أو رقمه...">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="sa-label">المبلغ (ج.م)</label>
+                    <input type="number" id="saPayAmount" min="1" step="any" class="sa-input" placeholder="0">
+                  </div>
+                  <div>
+                    <label class="sa-label">ملاحظة (اختياري)</label>
+                    <input type="text" id="saPayNote" class="sa-input" placeholder="مثال: دفعة شهر ديسمبر">
+                  </div>
+                </div>
+                <p class="sa-hint">الدفعة بتتضاف على مبلغ العميل المسجل، وبتتسجل في سجل الحركات. مفيش أي مبلغ قديم بيتمسح.</p>
+                <button type="button" id="saBtnSaveStandardPayment" class="sa-btn sa-btn-primary w-full">تسجيل الدفعة</button>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">⭐ تسجيل دفعة — عميل VIP</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">عميل VIP</label>
+                  <select id="saVipPayClientSelect" class="sa-select"><option value="">-- اختر عميل VIP --</option></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="sa-label">الشهر</label>
+                    <input type="month" id="saVipPayMonth" class="sa-input">
+                  </div>
+                  <div>
+                    <label class="sa-label">المبلغ (ج.م)</label>
+                    <input type="number" id="saVipPayAmount" min="1" step="any" class="sa-input" placeholder="0">
+                  </div>
+                </div>
+                <div>
+                  <label class="sa-label">ملاحظة</label>
+                  <input type="text" id="saVipPayNote" class="sa-input" placeholder="اختياري">
+                </div>
+                <button type="button" id="saBtnSaveVipPayment" class="sa-btn sa-btn-amber w-full">تسجيل دفعة VIP</button>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">☎️ تسجيل تواصل مع عميل</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">العميل</label>
+                  <input type="text" id="saContactClientInput" list="saClientDatalist" class="sa-input" placeholder="اكتب اسم العميل أو رقمه...">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="sa-label">نتيجة التواصل</label>
+                    <select id="saContactStatus" class="sa-select">
+                      <option value="تم">تم التواصل</option>
+                      <option value="لم يرد">لم يرد</option>
+                      <option value="متابعة">تمت المتابعة</option>
+                      <option value="تذكير">تذكير</option>
+                      <option value="لم يتم">لم يتم</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="sa-label">عدد التواصلات +</label>
+                    <input type="number" id="saContactIncrement" class="sa-input" value="1" min="0" step="1">
+                  </div>
+                </div>
+                <button type="button" id="saBtnSaveContact" class="sa-btn sa-btn-green w-full">تسجيل التواصل</button>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head">
+                <span class="sa-card-title">🧾 آخر الدفعات المسجلة</span>
+                <button type="button" id="saBtnReloadPayments" class="sa-btn sa-btn-ghost sa-btn-xs">تحديث</button>
+              </div>
+              <div class="overflow-auto rounded-xl border border-gray-200" style="max-height:230px;">
+                <table class="sa-table">
+                  <thead><tr><th>العميل</th><th>النوع</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+                  <tbody id="saRecentPaymentsBody"><tr><td colspan="4" class="sa-empty">جاري التحميل...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============ 3) اليوزرات ============ -->
+        <div id="saPaneUsers" class="sa-pane">
+          <div class="sa-card mb-2.5">
+            <div class="sa-card-head"><span class="sa-card-title">➕ إضافة يوزر جديد</span></div>
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
+              <input type="text" id="saNewUsername" class="sa-input" placeholder="اليوزر" dir="ltr">
+              <input type="password" id="saNewPassword" class="sa-input" placeholder="باسورد 10+" dir="ltr">
+              <select id="saNewGender" class="sa-select">
+                <option value="male">رجال</option>
+                <option value="female">سيدات</option>
+                <option value="vip">⭐ VIP</option>
+              </select>
+              <select id="saNewRole" class="sa-select">
+                <option value="agent">موظف</option>
+                <option value="admin">مدير نظام</option>
+                <option value="vip">موظف VIP</option>
+              </select>
+              <input type="number" id="saNewQuota" class="sa-input" placeholder="الحصة (فارغة=تلقائي)" min="0">
+              <button type="button" id="saBtnAddUser" class="sa-btn sa-btn-primary">إضافة اليوزر</button>
+            </div>
+            <p class="sa-hint mt-1.5">اليوزر الجديد بيتعمل في نظام الدخول وبيرتبط بجدول اليوزرات. قسم VIP بيتحدد تلقائيًا لما تختار قسم VIP.</p>
+          </div>
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <span class="sa-card-title">🔑 اليوزرات الحالية</span>
+              <button type="button" id="saBtnReloadUsers" class="sa-btn sa-btn-ghost sa-btn-xs">تحديث</button>
+            </div>
+            <div class="overflow-auto rounded-xl border border-gray-200" style="max-height:calc(94vh - 330px);min-height:240px;">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>اليوزر</th><th>القسم</th><th>الصلاحية</th><th>الحصة</th><th>العملاء</th><th>الحالة</th>
+                    <th style="text-align:center;">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="saUsersBody"><tr><td colspan="7" class="sa-empty">جاري التحميل...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 4) محتوى الصفحة ============ -->
+        <div id="saPaneContent" class="sa-pane">
+          <div class="sa-grid2">
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">🏷️ نصوص عامة وأسماء الأقسام</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">اسم المنصة (عنوان الصفحة وشاشة الدخول)</label>
+                  <input type="text" id="saContentAppName" class="sa-input">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="sa-label">القسم الرجالي</label><input type="text" id="saContentLabelMen" class="sa-input"></div>
+                  <div><label class="sa-label">قسم السيدات</label><input type="text" id="saContentLabelWomen" class="sa-input"></div>
+                  <div><label class="sa-label">قسم VIP</label><input type="text" id="saContentLabelVip" class="sa-input"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">💬 رسالة واتساب ونصوص التذكير</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">رسالة واتساب الافتراضية</label>
+                  <textarea id="saContentWaMessage" rows="3" class="sa-textarea"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="sa-label">عنوان نافذة التذكير</label><input type="text" id="saContentFollowupTitle" class="sa-input"></div>
+                  <div><label class="sa-label">وصف نافذة التذكير</label><input type="text" id="saContentFollowupSubtitle" class="sa-input"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head">
+                <span class="sa-card-title">🎁 الباقات والأسعار</span>
+                <button type="button" id="saBtnAddPackage" class="sa-btn sa-btn-ghost sa-btn-xs">➕ باقة</button>
+              </div>
+              <p class="sa-hint mb-2">الباقات بتظهر في فلتر «المبالغ» وفي نافذة إضافة/تعديل العميل. لو فاضية، الفلتر بيرجع للقيم الافتراضية.</p>
+              <div id="saPackagesList" class="space-y-1.5"></div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">📢 رسالة تنبيه تظهر لكل اليوزرز</span></div>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" id="saNoticeEnabled" class="w-4 h-4 accent-indigo-600">
+                  <span class="text-xs font-bold text-gray-800">تفعيل ظهور التنبيه أعلى الصفحة</span>
+                </label>
+                <textarea id="saNoticeInput" rows="3" class="sa-textarea" placeholder="اكتب نص التنبيه..."></textarea>
+              </div>
+            </div>
+
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2.5 bg-white border border-gray-200 rounded-xl px-3 py-2">
+            <span class="sa-hint" id="saContentStatus">التعديلات بتتحفظ في السحابة وتظهر لكل اليوزرز.</span>
+            <button type="button" id="saBtnSaveContent" class="sa-btn sa-btn-primary">💾 حفظ المحتوى</button>
+          </div>
+        </div>
+
+        <!-- ============ 5) الإعدادات العامة ============ -->
+        <div id="saPaneSettings" class="sa-pane">
+          <div class="sa-grid2">
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">📅 عداد مبالغ VIP</span></div>
+              <div class="space-y-2">
+                <div>
+                  <label class="sa-label">تاريخ بداية التسجيل</label>
+                  <input type="date" id="saVipStartDate" class="sa-input">
+                </div>
+                <p class="sa-hint" id="saVipCounterSummary">-</p>
+                <button type="button" id="saBtnSaveVipStart" class="sa-btn sa-btn-primary w-full">💾 حفظ تاريخ بداية التسجيل</button>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" id="saBtnResetVipCounter" class="sa-btn sa-btn-danger sa-btn-xs">🔄 تصفير العداد</button>
+                  <button type="button" id="saBtnUndoVipReset" class="sa-btn sa-btn-ghost sa-btn-xs">↩️ إلغاء التصفير</button>
+                  <button type="button" id="saBtnCloseVipMonth" class="sa-btn sa-btn-ghost sa-btn-xs">🔒 إغلاق الشهر</button>
+                </div>
+                <p class="sa-hint">التصفير بيبدأ العد من لحظته — الدفعات القديمة بتفضل في السجل والأرشيف، مفيش أي حذف.</p>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">🗂️ إعدادات الأقسام</span></div>
+              <div class="space-y-2">
+                <label class="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 cursor-pointer">
+                  <span class="text-xs font-bold text-gray-800">إظهار قسم السيدات في شريط التبديل</span>
+                  <input type="checkbox" id="saSectionWomenEnabled" class="w-4 h-4 accent-pink-600">
+                </label>
+                <label class="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 cursor-pointer">
+                  <span class="text-xs font-bold text-gray-800">إظهار قسم VIP</span>
+                  <input type="checkbox" id="saSectionVipEnabled" class="w-4 h-4 accent-amber-600">
+                </label>
+                <p class="sa-hint">الإخفاء بيمنع الأدمن من التبديل للقسم؛ يوزرات القسم نفسه بتفضل شغالة عادي.</p>
+                <button type="button" id="saBtnSaveSections" class="sa-btn sa-btn-primary w-full">💾 حفظ إعدادات الأقسام</button>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">🔔 نافذة تذكير المتابعة الشهرية</span></div>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" id="saFollowupEnabled" class="w-4 h-4 accent-indigo-600">
+                  <span class="text-xs font-bold text-gray-800">تفعيل ظهور النافذة</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="sa-label">كل قد إيه تظهر</label>
+                    <select id="saFollowupMode" class="sa-select">
+                      <option value="every_load">كل مرة أفتح الصفحة</option>
+                      <option value="daily">مرة واحدة في اليوم</option>
+                      <option value="hours">كل عدد ساعات</option>
+                      <option value="days">كل عدد أيام</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="sa-label">الرقم</label>
+                    <input type="number" id="saFollowupValue" min="1" max="10000" class="sa-input" value="1">
+                  </div>
+                </div>
+                <button type="button" id="saBtnSaveFollowup" class="sa-btn sa-btn-primary w-full">💾 حفظ إعدادات النافذة</button>
+              </div>
+            </div>
+
+            <div class="sa-card">
+              <div class="sa-card-head"><span class="sa-card-title">🛡️ نسخة احتياطية</span></div>
+              <div class="space-y-2">
+                <p class="sa-hint">بينزّل ملف JSON فيه كل البيانات الحالية (العملاء، VIP، الدفعات، سجل الحركات، اليوزرات، الإعدادات) — من غير ما يغيّر أي حاجة في السحابة.</p>
+                <button type="button" id="saBtnBackup2" class="sa-btn sa-btn-green w-full">⬇️ تنزيل نسخة احتياطية الآن</button>
+                <p class="sa-hint" id="saBackupStatus"></p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <datalist id="saClientDatalist"></datalist>
+
+  <!-- ================= Modal: تعديل / إضافة عميل (لوحة التحكم) ================= -->
+  <div id="saClientDialog" class="fixed inset-0 bg-black/70 items-center justify-center p-3 z-[85]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200">
+        <h3 class="text-sm font-extrabold text-gray-900" id="saClientDialogTitle">تعديل عميل</h3>
+        <button type="button" id="saClientDialogClose" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <input type="hidden" id="saClientId">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="sa-label">اسم العميل</label>
+            <input type="text" id="saClientName" class="sa-input">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="sa-label">رقم الهاتف</label>
+            <input type="tel" id="saClientPhone" dir="ltr" class="sa-input font-mono">
+          </div>
+          <div>
+            <label class="sa-label">المبلغ (ج.م)</label>
+            <input type="number" id="saClientAmount" min="0" step="any" class="sa-input">
+          </div>
+          <div>
+            <label class="sa-label">القسم</label>
+            <select id="saClientCategory" class="sa-select">
+              <option value="men">القسم الرجالي</option>
+              <option value="women">قسم السيدات</option>
+            </select>
+          </div>
+          <div>
+            <label class="sa-label">حالة التواصل</label>
+            <select id="saClientStatus" class="sa-select">
+              <option value="لم يتم">لم يتم</option>
+              <option value="تم">تم</option>
+              <option value="لم يرد">لم يرد</option>
+              <option value="تذكير">تذكير</option>
+              <option value="متابعة">متابعة</option>
+            </select>
+          </div>
+          <div>
+            <label class="sa-label">اليوزر المسؤول</label>
+            <select id="saClientAssigned" class="sa-select"></select>
+          </div>
+          <div>
+            <label class="sa-label">تاريخ التسجيل</label>
+            <input type="date" id="saClientDate" class="sa-input">
+          </div>
+          <div>
+            <label class="sa-label">آخر تواصل</label>
+            <input type="text" id="saClientContactedAt" class="sa-input" placeholder="نص حر — مثال: 2026-12-23 13:00">
+          </div>
+          <div class="col-span-2">
+            <label class="sa-label">ملاحظات</label>
+            <textarea id="saClientNotes" rows="2" class="sa-textarea"></textarea>
+          </div>
+        </div>
+        <p class="sa-hint mt-2" id="saClientDialogHint"></p>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-gray-200 bg-gray-50">
+        <button type="button" id="saClientDialogDelete" class="sa-btn sa-btn-danger">🗑️ حذف العميل</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="saClientDialogCancel" class="sa-btn sa-btn-ghost">إلغاء</button>
+          <button type="button" id="saClientDialogSave" class="sa-btn sa-btn-primary">💾 حفظ في السحابة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Modal: تعديل يوزر (لوحة التحكم) ================= -->
+  <div id="saUserDialog" class="fixed inset-0 bg-black/70 items-center justify-center p-3 z-[85]" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200">
+        <h3 class="text-sm font-extrabold text-gray-900" id="saUserDialogTitle">تعديل يوزر</h3>
+        <button type="button" id="saUserDialogClose" class="text-gray-400 hover:text-gray-700 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="p-4">
+        <input type="hidden" id="saUserId">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="sa-label">اليوزر</label>
+            <input type="text" id="saUsername" dir="ltr" class="sa-input font-mono">
+          </div>
+          <div>
+            <label class="sa-label">القسم</label>
+            <select id="saUserGender" class="sa-select">
+              <option value="male">رجال</option>
+              <option value="female">سيدات</option>
+              <option value="vip">⭐ VIP</option>
+            </select>
+          </div>
+          <div>
+            <label class="sa-label">الصلاحية</label>
+            <select id="saUserRole" class="sa-select">
+              <option value="agent">موظف</option>
+              <option value="admin">مدير نظام</option>
+              <option value="vip">موظف VIP</option>
+            </select>
+          </div>
+          <div>
+            <label class="sa-label">الحصة (فارغة = تلقائي)</label>
+            <input type="number" id="saUserQuota" min="0" class="sa-input">
+          </div>
+          <div class="col-span-2">
+            <label class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 cursor-pointer">
+              <input type="checkbox" id="saUserActive" class="w-4 h-4 accent-emerald-600">
+              <span class="text-xs font-bold text-gray-800">الحساب نشط</span>
+            </label>
+          </div>
+        </div>
+        <p class="sa-hint mt-2">تغيير القسم مش بينقل العملاء القديمة لوحدها — استخدم «الحصة» لإعادة التوزيع.</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-gray-200 bg-gray-50">
+        <button type="button" id="saUserDialogPassword" class="sa-btn sa-btn-ghost">🔑 تغيير الباسورد</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="saUserDialogCancel" class="sa-btn sa-btn-ghost">إلغاء</button>
+          <button type="button" id="saUserDialogSave" class="sa-btn sa-btn-primary">💾 حفظ</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1413,6 +1968,7 @@
             crmUsersList = data;
             renderCrmUsersTable();
             populateClientEmployeeDropdown();
+            populateLogEmployeeFilter();
           }
         } catch (e) {
           console.warn("Fetch crm_users error:", e);
@@ -1431,6 +1987,21 @@
           sel.appendChild(opt);
         });
         if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      }
+
+      // يخلي كارت المستخدمين بنفس ارتفاع العمود الشمال بالظبط (مفيش فراغ أبيض جوه المودال)
+      function fitAdminUsersList() {
+        const list = document.getElementById('adminUsersListScroll');
+        const card = document.getElementById('adminUsersCard');
+        const left = document.getElementById('adminLeftCol');
+        const modal = document.getElementById('adminHistoryModal');
+        if (!list || !card || !left) return;
+        list.style.maxHeight = '';
+        if (!modal || modal.style.display !== 'flex') return;
+        if (window.innerWidth < 1024) return;
+        const cardOther = card.offsetHeight - list.offsetHeight;
+        const target = left.offsetHeight - cardOther;
+        if (target >= 160) list.style.maxHeight = Math.round(target) + 'px';
       }
 
       function renderCrmUsersTable() {
@@ -1486,20 +2057,18 @@
     </div>
   `;
 
-  const table = tbody.closest('table');
+  const usersBox = tbody.parentElement;
 
-  if (table && table.parentElement) {
-    table.parentElement.before(summary);
+  if (usersBox && usersBox.parentElement) {
+    usersBox.parentElement.insertBefore(summary, usersBox);
   }
 
   if (!crmUsersList.length) {
 
     tbody.innerHTML = `
-      <tr>
-        <td colspan="6" class="text-center p-4">
-          لا توجد حسابات
-        </td>
-      </tr>
+      <div class="text-center p-4 text-gray-400 text-xs">
+        لا توجد حسابات
+      </div>
     `;
 
     return;
@@ -1537,127 +2106,113 @@
       ? 'تلقائي'
       : Number(quota).toLocaleString('ar-EG');
 
-    const tr = document.createElement('tr');
+    const row = document.createElement('div');
 
-    tr.className = 'hover:bg-gray-50 border-b';
+    row.className = 'p-3 hover:bg-emerald-50/40';
 
-    tr.innerHTML = `
+    const firstAssigned = assigned[0] || null;
 
-      <td class="p-2.5 font-bold">
-        ${escapeHtml(u.username)}
-      </td>
+    const extraAssigned = Math.max(0, assigned.length - 1);
 
-      <td class="p-2.5 text-xs hidden sm:table-cell">
-        ${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}
-      </td>
+    const firstStatusText = firstAssigned
+      ? (String(firstAssigned.status || '').trim() ||
+        ((Number(firstAssigned.whatsapp_contact_count || 0) > 0 ||
+          String(firstAssigned.contacted_at || '').trim() !== '')
+          ? 'تم التواصل'
+          : 'لم يتم التواصل'))
+      : '';
 
-      <td class="p-2.5 hidden sm:table-cell">
-        ${u.role === 'vip' ? '⭐ VIP' : (u.gender === 'female' ? 'سيدات' : 'رجال')}
-      </td>
+    const roleLabel = u.role === 'admin' ? 'مدير' : (u.role === 'vip' ? '⭐ VIP' : 'موظف');
 
-      <td class="p-2.5">
+    const roleClass = u.role === 'admin'
+      ? 'bg-slate-800 text-white'
+      : (u.role === 'vip' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800');
 
-        ${u.role === 'admin'
-          ? 'مدير'
-          : u.role === 'vip'
-          ? 'VIP'
-          : 'موظف'}
+    row.innerHTML = `
 
-        <div class="${u.is_active
-          ? 'text-emerald-600'
-          : 'text-red-600'} text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
 
-          ${u.is_active ? 'نشط' : 'موقوف'}
+        <span class="font-extrabold text-gray-900 text-xs whitespace-nowrap">${escapeHtml(u.username)}</span>
+
+        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${roleClass}">${roleLabel}</span>
+
+        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${u.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${u.is_active ? 'نشط' : 'موقوف'}</span>
+
+        <span class="text-[11px] text-gray-500">
+          ${u.role === 'vip' ? 'قسم VIP' : (u.gender === 'female' ? 'سيدات' : 'رجال')}
+          ·
+          <span class="${u.auth_user_id ? '' : 'text-amber-600 font-bold'}">${u.auth_user_id ? 'مرتبط' : 'يحتاج ضبط كلمة المرور'}</span>
+        </span>
+
+      </div>
+
+      <div class="mt-2 flex flex-col sm:flex-row sm:items-start gap-2">
+
+        <div class="flex-1 min-w-0">
+
+          <div class="text-[10px] font-bold text-gray-500 mb-0.5">الأرقام المسندة</div>
+
+          ${u.role === 'vip' ? `
+            <div class="text-[11px] text-gray-500">قسم VIP مش بيستلم أرقام</div>
+          ` : firstAssigned ? `
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="font-bold text-gray-900 text-xs truncate" title="${escapeHtml(firstAssigned.name || firstAssigned.phone || 'عميل')}">${escapeHtml(firstAssigned.name || firstAssigned.phone || 'عميل')}</span>
+              ${extraAssigned ? `<span class="shrink-0 text-[10px] font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-1.5">+${extraAssigned.toLocaleString('ar-EG')}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-gray-600 truncate leading-snug">${escapeHtml(firstStatusText)}</div>
+            <div class="text-[10px] text-gray-500 leading-snug">${assigned.length.toLocaleString('ar-EG')} إجمالي · ${worked.toLocaleString('ar-EG')} تم · ${untouched.toLocaleString('ar-EG')} باقي</div>
+            ${u.role === 'agent' ? `<div class="text-[10px] text-blue-700 leading-snug">الحصة ${quotaText}</div>` : ''}
+            ${u.role === 'agent' && quota != null && assigned.length > Number(quota) ? `<div class="text-[11px] text-amber-700">العدد أعلى من الحصة</div>` : ''}
+          ` : `
+            <div class="text-[11px] text-gray-500">مفيش أرقام مسندة</div>
+          `}
 
         </div>
 
-      </td>
-
-      <td class="p-2.5">
-
-        <div class="font-extrabold ${u.role === 'vip' ? 'text-amber-700' : 'text-emerald-700'}">
-          ${u.role === 'vip' ? '⭐ صلاحية دخول قسم VIP' : `${assigned.length.toLocaleString('ar-EG')} عميل`}
-        </div>
-
-        ${u.role === 'agent' ? `
-
-          <div class="text-xs text-blue-700">
-            الحصة: ${quotaText}
-          </div>
-          ${quota != null && assigned.length > Number(quota) ? `<div class="text-xs text-amber-700">العدد أعلى من الحصة — راجع التواصلات السابقة</div>` : ''}
-
-          <div class="text-xs text-green-600">
-            سبق العمل: ${worked.toLocaleString('ar-EG')}
-          </div>
-
-          <div class="text-xs text-amber-600">
-            لم يتم العمل: ${untouched.toLocaleString('ar-EG')}
-          </div>
-
-        ` : ''}
-
-      </td>
-
-      <td class="p-2.5">
-
-        <div class="flex flex-wrap gap-1 justify-center">
+        <div class="grid grid-cols-2 gap-1 w-full sm:w-[13rem] shrink-0">
 
           ${u.username !== 'admin' ? `
-
             <button type="button"
               data-action="rename"
-              class="bg-indigo-50 text-indigo-700 border
-              border-indigo-200 px-2 py-1 rounded-lg text-xs">
+              class="w-full whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-indigo-100">
               ✏️ تعديل اليوزر
             </button>
-
           ` : ''}
 
           ${u.role === 'agent' ? `
-
             <button type="button"
               data-action="quota"
-              class="bg-blue-50 text-blue-700 border
-              border-blue-200 px-2 py-1 rounded-lg text-xs">
+              class="w-full whitespace-nowrap bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-blue-100">
               🎯 تحديد الحصة
             </button>
-
           ` : ''}
 
           <button type="button"
             data-action="password"
-            class="bg-slate-50 text-slate-700 border
-            px-2 py-1 rounded-lg text-xs">
+            class="w-full whitespace-nowrap bg-slate-50 text-slate-700 border border-slate-200 px-1.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-slate-100">
             🔑 كلمة المرور
           </button>
 
           ${u.username !== 'admin' ? `
-
             <button type="button"
               data-action="toggle"
-              class="bg-amber-50 text-amber-700 border
-              px-2 py-1 rounded-lg text-xs">
-
-              ${u.is_active ? 'إيقاف' : 'تفعيل'}
-
+              class="w-full whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-amber-100">
+              ${u.is_active ? '⏸ إيقاف' : '▶️ تفعيل'}
             </button>
-
             <button type="button"
               data-action="delete"
-              class="bg-red-50 text-red-700 border
-              px-2 py-1 rounded-lg text-xs">
-              حذف
+              class="w-full whitespace-nowrap bg-red-50 text-red-700 border border-red-200 px-1.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-red-100">
+              🗑 حذف
             </button>
-
           ` : ''}
 
         </div>
 
-      </td>
+      </div>
 
     `;
 
-    tr.querySelectorAll('button[data-action]').forEach(btn => {
+    row.querySelectorAll('button[data-action]').forEach(btn => {
 
       btn.addEventListener('click', async function() {
 
@@ -1836,7 +2391,7 @@
 
     });
 
-    tbody.appendChild(tr);
+    tbody.appendChild(row);
 
   });
 
@@ -1980,6 +2535,7 @@
         updateFollowupPopupStatusLine();
         updateVipMonthCounter();
         if (!followupPopupSettings.enabled) closeMonthlyFollowUpPopup();
+        try { adminExtOnSettingsChanged(); } catch (e) { console.warn('admin ext settings hook', e); }
       }
 
       async function saveFollowupPopupSettings() {
@@ -3210,36 +3766,36 @@
           const supportOptions = buildVipStatusOptions(String(c.support_status ?? ''), ['غير محدد', 'شهري', 'كل 3 شهور', 'كل 6 شهور', 'سنوي']);
 
           tr.innerHTML = `
-            <td class="p-3.5 text-center">${isAdmin ? `<input type="checkbox" class="vip-row-checkbox w-4 h-4 accent-red-600 cursor-pointer" data-id="${escapeHtml(c.id)}" ${selectedVipIds.has(rowId) ? 'checked' : ''}>` : ''}</td>
-            <td class="p-3.5 text-gray-500 font-semibold">${index + 1}</td>
-            <td class="p-3.5 font-bold text-gray-900">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span>${c.name ? escapeHtml(c.name) : '<span class="text-red-500">بدون اسم</span>'}</span>
+            <td class="px-2 py-2 text-center">${isAdmin ? `<input type="checkbox" class="vip-row-checkbox w-4 h-4 accent-red-600 cursor-pointer" data-id="${escapeHtml(c.id)}" ${selectedVipIds.has(rowId) ? 'checked' : ''}>` : ''}</td>
+            <td class="px-2 py-2 text-[11px] text-gray-400 font-semibold">${index + 1}</td>
+            <td class="px-2 py-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-gray-900 text-xs truncate">${c.name ? escapeHtml(c.name) : '<span class="text-red-500">بدون اسم</span>'}</span>
                 ${getVipContactBadge(c)}
               </div>
-              ${c.last_whatsapp_contact_at ? `<div class="text-[9px] text-gray-400 mt-1">آخر تواصل: ${escapeHtml(formatVipLastContact(c.last_whatsapp_contact_at))}</div>` : ''}
+              ${c.last_whatsapp_contact_at ? `<div class="text-[9px] text-gray-400 mt-0.5 whitespace-nowrap">آخر تواصل: ${escapeHtml(formatVipLastContact(c.last_whatsapp_contact_at))}</div>` : ''}
             </td>
-            <td class="p-3.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span dir="ltr" class="font-mono text-xs font-bold text-gray-700">${escapeHtml(phone)}</span>
-                ${waPhone ? `<a href="https://wa.me/${encodeURIComponent(waPhone)}" data-vip-wa-id="${escapeHtml(c.id)}" data-vip-wa-url="https://wa.me/${encodeURIComponent(waPhone)}" class="vip-whatsapp-link text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-1 rounded-lg font-bold hover:bg-emerald-100">واتساب</a>` : ''}
-                <button type="button" class="vip-edit-phone-btn text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-2 py-1 rounded-lg font-bold hover:bg-violet-100" data-id="${escapeHtml(c.id)}">✏️ تعديل الرقم</button>
+            <td class="px-2 py-2">
+              <div class="flex items-center gap-1 whitespace-nowrap">
+                <span dir="ltr" class="font-mono text-[11px] font-bold text-gray-700">${escapeHtml(phone)}</span>
+                ${waPhone ? `<a href="https://wa.me/${encodeURIComponent(waPhone)}" data-vip-wa-id="${escapeHtml(c.id)}" data-vip-wa-url="https://wa.me/${encodeURIComponent(waPhone)}" title="فتح واتساب" class="vip-whatsapp-link text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-1.5 py-0.5 rounded-md font-bold hover:bg-emerald-100">💬</a>` : ''}
+                <button type="button" title="تعديل الرقم" class="vip-edit-phone-btn text-[11px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-md font-bold hover:bg-violet-100" data-id="${escapeHtml(c.id)}">✏️</button>
               </div>
             </td>
-            <td class="p-3.5"><select class="vip-whatsapp-status border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold bg-white outline-none focus:border-amber-500" data-id="${escapeHtml(c.id)}">${whatsOptions}</select></td>
-            <td class="p-3.5"><select class="vip-support-status border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold bg-white outline-none focus:border-amber-500" data-id="${escapeHtml(c.id)}">${supportOptions}</select></td>
-            <td class="p-3.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-extrabold text-blue-700">${getVipClientTotalPaid(c).toLocaleString('ar-EG')} ج.م</span>
-                <button type="button" class="vip-add-payment-btn text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-1 rounded-lg font-bold hover:bg-emerald-100" data-id="${escapeHtml(c.id)}">➕ دفعة شهرية</button>
-                <button type="button" class="vip-view-payments-btn text-[10px] bg-blue-50 text-blue-700 border border-blue-100 px-2 py-1 rounded-lg font-bold hover:bg-blue-100" data-id="${escapeHtml(c.id)}">📋 السجل</button>
+            <td class="px-2 py-2"><select class="vip-whatsapp-status w-full border border-gray-200 rounded-md px-1 py-1 text-[11px] font-bold bg-white outline-none focus:border-amber-500 cursor-pointer" data-id="${escapeHtml(c.id)}">${whatsOptions}</select></td>
+            <td class="px-2 py-2"><select class="vip-support-status w-full border border-gray-200 rounded-md px-1 py-1 text-[11px] font-bold bg-white outline-none focus:border-amber-500 cursor-pointer" data-id="${escapeHtml(c.id)}">${supportOptions}</select></td>
+            <td class="px-2 py-2">
+              <div class="font-extrabold text-blue-700 text-xs whitespace-nowrap">${getVipClientTotalPaid(c).toLocaleString('ar-EG')} ج.م</div>
+              <div class="flex items-center gap-1 mt-1 whitespace-nowrap">
+                <button type="button" title="إضافة دفعة شهرية" class="vip-add-payment-btn text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-1.5 py-0.5 rounded-md font-bold hover:bg-emerald-100" data-id="${escapeHtml(c.id)}">➕ دفعة</button>
+                <button type="button" title="سجل الدفعات" class="vip-view-payments-btn text-[10px] bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-0.5 rounded-md font-bold hover:bg-blue-100" data-id="${escapeHtml(c.id)}">📋 السجل</button>
               </div>
             </td>
-            <td class="p-3.5 text-xs text-gray-500 font-semibold">${escapeHtml(c.date || '-')}</td>
-            <td class="p-3.5 text-center">
-              <div class="flex items-center justify-center gap-1.5 flex-nowrap whitespace-nowrap">
-                <button type="button" class="vip-edit-name-btn text-[11px] bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1.5 rounded-lg font-bold hover:bg-blue-100" data-id="${escapeHtml(c.id)}">✏️ تعديل الاسم</button>
-                ${isAdmin ? `<button type="button" class="vip-delete-btn text-[11px] bg-red-50 text-red-700 border border-red-100 px-2.5 py-1.5 rounded-lg font-bold hover:bg-red-100" data-id="${escapeHtml(c.id)}" data-name="${escapeHtml(c.name || 'بدون اسم')}">حذف</button>` : ''}
+            <td class="px-2 py-2 text-[11px] text-gray-500 font-semibold whitespace-nowrap">${escapeHtml(c.date || '-')}</td>
+            <td class="px-2 py-2 text-center">
+              <div class="flex items-center justify-center gap-1 whitespace-nowrap">
+                <button type="button" title="تعديل الاسم" class="vip-edit-name-btn text-[11px] bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-1 rounded-md font-bold hover:bg-blue-100" data-id="${escapeHtml(c.id)}">✏️</button>
+                ${isAdmin ? `<button type="button" title="حذف العميل" class="vip-delete-btn text-[11px] bg-red-50 text-red-700 border border-red-100 px-1.5 py-1 rounded-md font-bold hover:bg-red-100" data-id="${escapeHtml(c.id)}" data-name="${escapeHtml(c.name || 'بدون اسم')}">🗑</button>` : ''}
               </div>
             </td>
           `;
@@ -3740,8 +4296,12 @@
             .channel('activity_logs_sync')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_logs' }, () => {
               const logsModal = document.getElementById('activityLogsModal');
-              if (logsModal && logsModal.style.display === 'flex' && currentUser && currentUser.role === 'admin') {
-                fetchActivityLogs();
+              const monthlyModalEl = document.getElementById('monthlyModal');
+              const monthlyOpen = !!(monthlyModalEl && monthlyModalEl.style.display === 'flex');
+              if (currentUser && currentUser.role === 'admin' && ((logsModal && logsModal.style.display === 'flex') || monthlyOpen)) {
+                fetchActivityLogs().then(() => {
+                  if (monthlyOpen && currentReportYM) renderMonthDetails(currentReportYM);
+                });
               }
             })
             .subscribe(handleStatus);
@@ -3924,7 +4484,9 @@
         dueItems.forEach(item => {
           const c = item.client;
           const waPhone = formatWhatsAppPhone(normalizePhoneNumber(c.phone));
-          const waMessage = `السلام عليكم و رحمة الله و بركاته\nمع حضرتك فريق العلاقات العامة بالمحطات السبع`;
+          const waMessage = (typeof adminExtWaMessage === 'function')
+            ? adminExtWaMessage()
+            : `السلام عليكم و رحمة الله و بركاته\nمع حضرتك فريق العلاقات العامة بالمحطات السبع`;
           const waLink = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}` : '#';
           const card = document.createElement('div');
           card.className = 'border border-gray-200 rounded-2xl p-3.5 bg-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-3';
@@ -4087,7 +4649,9 @@
       function updateAmountFilterOptions() {
         const amountFilter = document.getElementById('amountFilter');
         if (!amountFilter) return;
-        const fixedAmounts = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000, 4000, 5000];
+        const fixedAmounts = (typeof adminExtAmountOptions === 'function')
+          ? adminExtAmountOptions()
+          : [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000, 4000, 5000];
         const previousValue = amountFilter.value;
         amountFilter.innerHTML = '<option value="">كل المبالغ</option>';
         fixedAmounts.forEach(amount => {
@@ -4382,20 +4946,43 @@
 
       function closeModal(id) { const m = document.getElementById(id); if (m) m.style.display = 'none'; }
 
+      // فلتر اليوزر في سجل الحركات: بيتبني من جدول اليوزرات الفعلي (crm_users) بس
+      // - مفيش تصنيفات أدوار ولا قيم قديمة
+      // - من غير تكرار ومرتب أبجديًا
+      // - أول عنصر «كل اليوزرات» ولو اليوزر اتشال بيختفي من اللستة
+      function populateLogEmployeeFilter(keepValue) {
+        const sel = document.getElementById('logEmployeeFilter');
+        if (!sel) return;
+        const previous = keepValue !== undefined && keepValue !== null
+          ? String(keepValue)
+          : String(sel.value || '');
+        const names = [...new Set(
+          (Array.isArray(crmUsersList) ? crmUsersList : [])
+            .map(u => String((u && u.username) || '').trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+
+        const currentUserName = currentUser && currentUser.username ? String(currentUser.username).trim() : '';
+        if (currentUserName && !names.includes(currentUserName)) names.push(currentUserName);
+        names.sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+
+        sel.innerHTML = '<option value="">كل اليوزرات</option>';
+        names.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+        sel.value = names.includes(previous) ? previous : '';
+      }
+
       function renderAdminLogsTable() {
         const tbody = document.getElementById('adminLogsTableBody');
         const emptyEl = document.getElementById('emptyLogsState');
         if (!tbody || !emptyEl) return;
         const empSelect = document.getElementById('logEmployeeFilter');
         const currentEmpVal = empSelect.value;
-        const usersInLogs = [...new Set(activityLogs.map(l => l.employee).filter(Boolean))].sort();
-        empSelect.innerHTML = '<option value="">كل اليوزرات</option>';
-        usersInLogs.forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u; opt.innerText = u;
-          empSelect.appendChild(opt);
-        });
-        empSelect.value = currentEmpVal;
+        populateLogEmployeeFilter(currentEmpVal);
 
         const filtered = getFilteredActivityLogs();
         tbody.innerHTML = '';
@@ -4420,84 +5007,245 @@
         });
       }
 
-      function openDetailedMonthlyReport() {
-        const selectPicker = document.getElementById('monthlySelectPicker');
-        selectPicker.innerHTML = '';
-        const monthSet = new Set();
-        const now = new Date();
-        const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        monthSet.add(currentYM);
+      function reportMonthKey(log) {
+        const d = parseActivityDate(log);
+        if (!d) return '';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
 
-        getActiveSectionClients().forEach(c => {
-          if (c.date && c.date.length >= 7) monthSet.add(c.date.substring(0, 7));
+      function toWesternDigits(value) {
+        return String(value == null ? '' : value)
+          .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+          .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+      }
+
+      function reportLogAmount(log) {
+        const details = toWesternDigits(log && log.details || '');
+        const m = details.match(/(\d+(?:[.,]\d+)?)\s*ج\.?\s*م/);
+        if (!m) return 0;
+        return parseFloat(String(m[1]).replace(/,/g, '')) || 0;
+      }
+
+      function reportStatusChange(log) {
+        const details = String(log && log.details || '');
+        const m = details.match(/من\s*\[(.+?)\]\s*إلى\s*\[(.+?)\]/);
+        if (!m) return null;
+        return { from: m[1].trim(), to: m[2].trim() };
+      }
+
+      function reportSectionOfLog(log) {
+        const action = String(log && log.action_type || '');
+        if (action.indexOf('VIP') === 0) return 'vip';
+        const cname = String(log && log.client_name || '').trim();
+        if (cname && cname !== '-') {
+          const client = clients.find(c => String(c.name || '').trim() === cname);
+          if (client && client.category) return client.category === 'women' ? 'women' : 'men';
+        }
+        const uname = String(log && log.employee || '').trim();
+        const u = (crmUsersList || []).find(x => String(x.username) === uname);
+        if (u && u.gender) return u.gender === 'female' ? 'women' : 'men';
+        return 'men';
+      }
+
+      function reportUsersForSection(section) {
+        return (crmUsersList || []).filter(u => {
+          if (section === 'vip') return u.role === 'vip';
+          if (u.role === 'vip') return false;
+          return section === 'women' ? u.gender === 'female' : u.gender !== 'female';
+        }).map(u => String(u.username));
+      }
+
+      // التقرير الشهري: بيتحسب لحظيًا من سجل الحركات (activity_logs) لكل يوزر في القسم
+      function computeSectionMonthlyReport(section, ym) {
+        const rows = new Map();
+        const ensure = (username) => {
+          const key = String(username || 'غير موزع');
+          if (!rows.has(key)) {
+            rows.set(key, { username: key, clients: new Map(), added: 0, contacts: 0, revenue: 0, done: 0, noAnswer: 0, pending: 0, total: 0 });
+          }
+          return rows.get(key);
+        };
+
+        reportUsersForSection(section).forEach(ensure);
+
+        const monthLogs = (activityLogs || [])
+          .filter(l => reportMonthKey(l) === ym && reportSectionOfLog(l) === section)
+          .sort((a, b) => {
+            const da = parseActivityDate(a);
+            const db = parseActivityDate(b);
+            return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+          });
+
+        monthLogs.forEach(log => {
+          const row = ensure(log.employee);
+          const action = String(log.action_type || '');
+          const clientName = String(log.client_name || '').trim();
+          const isClient = clientName && clientName !== '-' && !/^\d/.test(clientName);
+
+          if (action === 'إضافة عميل' || action === 'VIP إضافة عميل') {
+            row.added += 1;
+            if (isClient && !row.clients.has(clientName)) row.clients.set(clientName, { status: '', contacted: false });
+          }
+
+          if (action === 'استيراد شيت' || action === 'VIP استيراد شيت') {
+            const m = toWesternDigits(log.details || '').match(/(\d+)\s*عميل/);
+            row.added += m ? Number(m[1]) : 0;
+          }
+
+          if (action === 'تغيير حالة' || action === 'VIP تعديل بيانات') {
+            const change = reportStatusChange(log);
+            if (change && isClient) {
+              const entry = row.clients.get(clientName) || { status: '', contacted: false };
+              entry.status = change.to;
+              row.clients.set(clientName, entry);
+            }
+          }
+
+          if (action.indexOf('واتساب') !== -1) {
+            row.contacts += 1;
+            if (isClient) {
+              const entry = row.clients.get(clientName) || { status: '', contacted: false };
+              entry.contacted = true;
+              row.clients.set(clientName, entry);
+            }
+          }
+
+          if (action === 'VIP دفعة شهرية' || action === 'VIP إضافة عميل') {
+            row.revenue += reportLogAmount(log);
+          }
         });
 
-        Array.from(monthSet).sort().reverse().forEach(ym => {
+        rows.forEach(row => {
+          let done = 0, noAnswer = 0, pending = 0;
+          row.clients.forEach(entry => {
+            if (isContactDoneStatus(entry.status)) done += 1;
+            else if (String(entry.status || '').trim() === 'لم يرد') noAnswer += 1;
+            else if (entry.contacted) done += 1;
+            else pending += 1;
+          });
+          row.done = done;
+          row.noAnswer = noAnswer;
+          row.pending = pending;
+          row.total = row.clients.size;
+          if (section !== 'vip') {
+            row.revenue = clients
+              .filter(c => String(c.assigned_username || '') === row.username && String(c.date || '').startsWith(ym))
+              .reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
+          }
+        });
+
+        return Array.from(rows.values()).sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          if (b.done !== a.done) return b.done - a.done;
+          return a.username.localeCompare(b.username, 'en');
+        });
+      }
+
+      let currentReportYM = '';
+
+      async function openDetailedMonthlyReport() {
+        const selectPicker = document.getElementById('monthlySelectPicker');
+        if (!selectPicker) return;
+        selectPicker.innerHTML = '';
+
+        const now = new Date();
+        const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const monthSet = new Set([currentYM]);
+
+        (activityLogs || []).forEach(l => {
+          const key = reportMonthKey(l);
+          if (key) monthSet.add(key);
+        });
+        clients.forEach(c => {
+          if (c.date && String(c.date).length >= 7) monthSet.add(String(c.date).substring(0, 7));
+        });
+        (vipPayments || []).forEach(p => {
+          const key = String(p.payment_month || '').substring(0, 7);
+          if (key) monthSet.add(key);
+        });
+
+        Array.from(monthSet).sort().reverse().slice(0, 18).forEach(ym => {
           const parts = ym.split('-');
           const opt = document.createElement('option');
-          opt.value = ym; opt.innerText = `${arabicMonths[parseInt(parts[1], 10) - 1] || ''} ${parts[0]}`;
+          opt.value = ym;
+          opt.innerText = `${arabicMonths[parseInt(parts[1], 10) - 1] || ''} ${parts[0]}`;
           selectPicker.appendChild(opt);
         });
 
-        document.getElementById('monthlyModalTitle').innerText = currentSection === 'women' ? '📊 التقرير الشهري (قسم السيدات 🧕)' : '📊 التقرير الشهري (القسم الرجالي)';
+        const titles = {
+          men: '📊 التقرير الشهري (القسم الرجالي)',
+          women: '📊 التقرير الشهري (قسم السيدات 🧕)',
+          vip: '📊 التقرير الشهري (قسم VIP ⭐)'
+        };
+        document.getElementById('monthlyModalTitle').innerText = titles[currentSection] || titles.men;
         selectPicker.value = currentYM;
-        renderMonthDetails(currentYM);
         selectPicker.onchange = function() { renderMonthDetails(this.value); };
         document.getElementById('monthlyModal').style.display = 'flex';
+        renderMonthDetails(currentYM);
+
+        // السجل هو مصدر الحساب — بنجيبه قبل العرض عشان الأرقام تطلع من الحركات الحقيقية
+        if (currentUser && currentUser.role === 'admin') {
+          try {
+            await fetchActivityLogs();
+            if (document.getElementById('monthlyModal').style.display === 'flex') {
+              renderMonthDetails(selectPicker.value || currentYM);
+            }
+          } catch (e) {
+            console.warn('Monthly report logs fetch failed:', e);
+          }
+        }
       }
 
       function renderMonthDetails(targetYM) {
-        const monthClients = getActiveSectionClients().filter(c => (c.date || '').startsWith(targetYM));
-        const total = monthClients.length;
-        const done = monthClients.filter(c => isContactDoneStatus(c.status)).length;
-        const noAns = monthClients.filter(c => c.status === 'لم يرد').length;
-        const pending = monthClients.filter(c => c.status === 'لم يتم').length;
-        const revenue = monthClients.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
+        currentReportYM = targetYM;
+        const rows = computeSectionMonthlyReport(currentSection, targetYM);
+
+        const totals = rows.reduce((acc, r) => {
+          acc.total += r.total;
+          acc.done += r.done;
+          acc.waiting += r.pending + r.noAnswer;
+          acc.revenue += r.revenue;
+          return acc;
+        }, { total: 0, done: 0, waiting: 0, revenue: 0 });
 
         document.getElementById('monthlySummaryCards').innerHTML = `
-          <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center"><span class="text-[10px] text-gray-500 font-semibold">عملاء الشهر</span><div class="text-xl font-bold text-gray-800 mt-0.5">${total.toLocaleString('ar-EG')}</div></div>
-          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 text-center"><span class="text-[10px] text-emerald-700 font-semibold">تم التواصل</span><div class="text-xl font-bold text-emerald-600 mt-0.5">${done.toLocaleString('ar-EG')}</div></div>
-          <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 text-center"><span class="text-[10px] text-amber-700 font-semibold">في الانتظار / لم يرد</span><div class="text-xl font-bold text-amber-600 mt-0.5">${(pending + noAns).toLocaleString('ar-EG')}</div></div>
-          <div class="bg-blue-50 p-3 rounded-xl border border-blue-100 text-center"><span class="text-[10px] text-blue-700 font-semibold">إجمالي المحصل</span><div class="text-xl font-bold text-blue-700 mt-0.5">${revenue.toLocaleString('ar-EG')} ج.م</div></div>
+          <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 text-center"><span class="text-[10px] text-gray-500 font-semibold">عملاء الشهر</span><div class="text-xl font-bold text-gray-800 mt-0.5">${totals.total.toLocaleString('ar-EG')}</div></div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 text-center"><span class="text-[10px] text-emerald-700 font-semibold">تم التواصل</span><div class="text-xl font-bold text-emerald-600 mt-0.5">${totals.done.toLocaleString('ar-EG')}</div></div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 text-center"><span class="text-[10px] text-amber-700 font-semibold">في الانتظار / لم يرد</span><div class="text-xl font-bold text-amber-600 mt-0.5">${totals.waiting.toLocaleString('ar-EG')}</div></div>
+          <div class="bg-blue-50 p-3 rounded-xl border border-blue-100 text-center"><span class="text-[10px] text-blue-700 font-semibold">إجمالي المحصل</span><div class="text-xl font-bold text-blue-700 mt-0.5">${totals.revenue.toLocaleString('ar-EG')} ج.م</div></div>
         `;
-
-        const empMap = {};
-        monthClients.forEach(c => {
-          const usr = c.assigned_username || 'غير موزع';
-          if (!empMap[usr]) empMap[usr] = { total: 0, done: 0, noAnswer: 0, pending: 0, revenue: 0 };
-          empMap[usr].total++;
-          if (isContactDoneStatus(c.status)) empMap[usr].done++;
-          else if (c.status === 'لم يرد') empMap[usr].noAnswer++;
-          else if (c.status === 'لم يتم') empMap[usr].pending++;
-          empMap[usr].revenue += (parseFloat(c.amount) || 0);
-        });
 
         const tbody = document.getElementById('monthlyEmployeeTableBody');
         tbody.innerHTML = '';
-        const keys = Object.keys(empMap);
-        if (keys.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-gray-400">لا توجد سجلات في هذا الشهر.</td></tr>';
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4 text-gray-400">مفيش يوزرات في القسم ده.</td></tr>';
         } else {
-          keys.forEach(usr => {
-            const d = empMap[usr];
-            const rate = d.total > 0 ? Math.round((d.done / d.total) * 100) : 0;
+          rows.forEach(r => {
+            const rate = r.total > 0 ? Math.round((r.done / r.total) * 100) : 0;
             const tr = document.createElement('tr');
             tr.className = 'border-b border-gray-100 hover:bg-gray-50';
             tr.innerHTML = `
-              <td class="p-2.5 font-mono font-bold text-gray-800">${escapeHtml(usr)}</td>
-              <td class="p-2.5 font-semibold text-gray-700">${d.total.toLocaleString('ar-EG')}</td>
-              <td class="p-2.5 text-emerald-600 font-bold">${d.done.toLocaleString('ar-EG')}</td>
-              <td class="p-2.5 text-red-500 font-bold">${d.noAnswer.toLocaleString('ar-EG')}</td>
-              <td class="p-2.5 text-amber-500 font-bold">${d.pending.toLocaleString('ar-EG')}</td>
-              <td class="p-2.5 font-bold text-blue-700">${d.revenue.toLocaleString('ar-EG')} ج.م</td>
+              <td class="p-2.5 font-mono font-bold text-gray-800 whitespace-nowrap">${escapeHtml(r.username)}</td>
+              <td class="p-2.5 font-semibold text-gray-700">${r.total.toLocaleString('ar-EG')}</td>
+              <td class="p-2.5 text-emerald-600 font-bold">${r.done.toLocaleString('ar-EG')}</td>
+              <td class="p-2.5 text-red-500 font-bold">${r.noAnswer.toLocaleString('ar-EG')}</td>
+              <td class="p-2.5 text-amber-500 font-bold">${r.pending.toLocaleString('ar-EG')}</td>
+              <td class="p-2.5 font-bold text-blue-700 whitespace-nowrap">${r.revenue.toLocaleString('ar-EG')} ج.م</td>
               <td class="p-2.5 font-bold text-gray-700">${rate}%</td>
             `;
             tbody.appendChild(tr);
           });
         }
+
+        const foot = document.getElementById('monthlyReportFooter');
+        if (foot) {
+          const stamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+          foot.innerText = `بيتحسب لحظيًا من سجل الحركات — آخر تحديث ${stamp}. أي حركة جديدة بتظهر من غير ريفريش.`;
+        }
       }
 
       function switchSection(section) {
+        if (typeof adminExtSectionAllowed === 'function' && !adminExtSectionAllowed(section)) return;
         if (section === 'vip') { showVipSection(); return; }
         if (currentUser && currentUser.role === 'vip') return;
         if (currentUser && currentUser.role === 'agent') {
@@ -4554,6 +5302,7 @@
 
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
+        try { adminExtAfterLogin(); } catch (e) { console.warn('admin ext login hook', e); }
 
         if (currentUser.role === 'admin') {
           roleBadge.innerText = '👑 مدير النظام';
@@ -4856,9 +5605,15 @@
             renderAdminPassCards();
             fetchActivityLogs();
             document.getElementById('adminHistoryModal').style.display = 'flex';
+            requestAnimationFrame(() => { fitAdminUsersList(); setTimeout(fitAdminUsersList, 150); });
           } else {
             alert('هذه المنطقة مخصصة للمدير العام فقط.');
           }
+        });
+
+        window.addEventListener('resize', () => {
+          const adminModalEl = document.getElementById('adminHistoryModal');
+          if (adminModalEl && adminModalEl.style.display === 'flex') fitAdminUsersList();
         });
 
         document.getElementById('closeAdminHistoryBtn').addEventListener('click', () => { document.getElementById('adminHistoryModal').style.display = 'none'; });
@@ -4878,6 +5633,7 @@
             if (!body) return;
             const collapsed = body.classList.toggle('hidden');
             if (arrow) arrow.innerText = collapsed ? '▸' : '▾';
+            setTimeout(fitAdminUsersList, 30);
           });
         });
 
@@ -5201,8 +5957,1206 @@
 
         document.getElementById('closeEmployeeModalBtn').addEventListener('click', () => closeModal('employeeModal'));
         document.getElementById('btnMonthlyReport').addEventListener('click', openDetailedMonthlyReport);
+        document.getElementById('btnVipMonthlyReport')?.addEventListener('click', openDetailedMonthlyReport);
         document.getElementById('closeMonthlyModalBtn').addEventListener('click', () => closeModal('monthlyModal'));
       }
+
+      /* =====================================================================
+         لوحة التحكم الشاملة (Admin Ext) — كل الكود هنا معزول عن باقي الملف
+         البيانات كلها في Supabase (clients / vip_clients / vip_client_payments /
+         crm_users / crm_settings / activity_logs) فبتظهر لكل اليوزرز فورًا.
+         ===================================================================== */
+      const ADMIN_EXT_CONTENT_KEY = 'admin_content_settings';
+      const ADMIN_EXT_GENERAL_KEY = 'admin_general_settings';
+      const ADMIN_EXT_FALLBACK_AMOUNTS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000, 4000, 5000];
+      const ADMIN_EXT_CONTENT_DEFAULTS = {
+        app_name: 'نظام إدارة وتواصل العملاء',
+        section_labels: { men: 'القسم الرجالي', women: 'قسم السيدات', vip: 'قسم VIP' },
+        wa_message: 'السلام عليكم و رحمة الله و بركاته\nمع حضرتك فريق العلاقات العامة بالمحطات السبع',
+        followup_title: 'تذكير المتابعة الشهرية',
+        followup_subtitle: 'عملاء مرّ شهر كامل على آخر تواصل معهم.',
+        packages: [],
+        notice: { enabled: false, text: '' }
+      };
+      const ADMIN_EXT_GENERAL_DEFAULTS = { sections: { women: true, vip: true } };
+
+      let adminExtContent = JSON.parse(JSON.stringify(ADMIN_EXT_CONTENT_DEFAULTS));
+      let adminExtGeneral = JSON.parse(JSON.stringify(ADMIN_EXT_GENERAL_DEFAULTS));
+      let adminExtLoaded = false;
+      let adminExtTab = 'clients';
+      let adminExtClientFilter = { q: '', section: 'all', status: 'all', page: 1, size: 25 };
+      let adminExtEditingClientId = null;
+      let adminExtEditingUserId = null;
+
+      function adminExtStr(v, fb) {
+        return (typeof v === 'string' && v.trim() !== '') ? v : fb;
+      }
+
+      function adminExtNormalizeContent(raw) {
+        const d = JSON.parse(JSON.stringify(ADMIN_EXT_CONTENT_DEFAULTS));
+        if (!raw || typeof raw !== 'object') return d;
+        const labels = (raw.section_labels && typeof raw.section_labels === 'object') ? raw.section_labels : {};
+        let packages = [];
+        if (Array.isArray(raw.packages)) {
+          packages = raw.packages.slice(0, 60).map(p => ({
+            name: String((p && p.name) || '').trim() || 'باقة',
+            price: Math.max(0, Number(p && p.price) || 0)
+          })).filter(p => p.price > 0);
+        }
+        return {
+          app_name: adminExtStr(raw.app_name, d.app_name),
+          section_labels: {
+            men: adminExtStr(labels.men, d.section_labels.men),
+            women: adminExtStr(labels.women, d.section_labels.women),
+            vip: adminExtStr(labels.vip, d.section_labels.vip)
+          },
+          wa_message: adminExtStr(raw.wa_message, d.wa_message),
+          followup_title: adminExtStr(raw.followup_title, d.followup_title),
+          followup_subtitle: adminExtStr(raw.followup_subtitle, d.followup_subtitle),
+          packages: packages,
+          notice: {
+            enabled: !!(raw.notice && raw.notice.enabled),
+            text: (raw.notice && typeof raw.notice.text === 'string') ? raw.notice.text : ''
+          }
+        };
+      }
+
+      function adminExtNormalizeGeneral(raw) {
+        const g = JSON.parse(JSON.stringify(ADMIN_EXT_GENERAL_DEFAULTS));
+        if (!raw || typeof raw !== 'object') return g;
+        const s = (raw.sections && typeof raw.sections === 'object') ? raw.sections : {};
+        g.sections.women = s.women !== false;
+        g.sections.vip = s.vip !== false;
+        return g;
+      }
+
+      async function loadAdminExtSettings() {
+        if (!supabase || !currentUser) return;
+        try {
+          const { data, error } = await supabase.from('crm_settings')
+            .select('key,value').in('key', [ADMIN_EXT_CONTENT_KEY, ADMIN_EXT_GENERAL_KEY]);
+          if (error) throw error;
+          const rows = Array.isArray(data) ? data : [];
+          const parseValue = (k) => {
+            const row = rows.find(r => String(r.key) === k);
+            if (!row || row.value === null || row.value === undefined || row.value === '') return null;
+            if (typeof row.value === 'object') return row.value;
+            try { return JSON.parse(String(row.value)); } catch (_) { return null; }
+          };
+          adminExtContent = adminExtNormalizeContent(parseValue(ADMIN_EXT_CONTENT_KEY));
+          adminExtGeneral = adminExtNormalizeGeneral(parseValue(ADMIN_EXT_GENERAL_KEY));
+          adminExtLoaded = true;
+        } catch (e) {
+          console.warn('Admin ext settings load failed:', e);
+        }
+        adminExtApplyContent();
+      }
+
+      function adminExtWaMessage() {
+        return adminExtContent && adminExtContent.wa_message ? adminExtContent.wa_message : ADMIN_EXT_CONTENT_DEFAULTS.wa_message;
+      }
+
+      function adminExtAmountOptions() {
+        const list = (adminExtContent && Array.isArray(adminExtContent.packages)) ? adminExtContent.packages : [];
+        const prices = list.map(p => Number(p.price) || 0).filter(p => p > 0);
+        const unique = Array.from(new Set(prices)).sort((a, b) => a - b);
+        return unique.length ? unique : ADMIN_EXT_FALLBACK_AMOUNTS;
+      }
+
+      function adminExtSectionHidden(key) {
+        return !!(adminExtGeneral && adminExtGeneral.sections && adminExtGeneral.sections[key] === false);
+      }
+
+      function adminExtSectionAllowed(section) {
+        if (section === 'vip') {
+          if (currentUser && currentUser.role === 'vip') return true;
+          return !adminExtSectionHidden('vip');
+        }
+        if (section === 'women') {
+          if (currentUser && currentUser.role === 'admin') return !adminExtSectionHidden('women');
+          return true;
+        }
+        return true;
+      }
+
+      function adminExtApplyContent() {
+        const c = adminExtContent || ADMIN_EXT_CONTENT_DEFAULTS;
+        try {
+          document.title = `${c.app_name} | Cloud CRM Pro`;
+          const loginTitle = document.querySelector('#loginScreen h2');
+          if (loginTitle) loginTitle.innerText = c.app_name;
+          const setLabel = (id, text) => {
+            const el = document.querySelector('#' + id + ' span:last-child');
+            if (el && text) el.innerText = text;
+          };
+          setLabel('sectionMenBtn', c.section_labels.men);
+          setLabel('sectionWomenBtn', c.section_labels.women);
+          setLabel('sectionVipBtn', c.section_labels.vip);
+          const banner = document.getElementById('saNoticeBanner');
+          const bannerText = document.getElementById('saNoticeText');
+          if (banner && bannerText) {
+            const show = !!(c.notice && c.notice.enabled && String(c.notice.text || '').trim());
+            if (show) {
+              bannerText.innerText = '📢 ' + String(c.notice.text).trim();
+              banner.style.display = 'flex';
+            } else {
+              banner.style.display = 'none';
+            }
+          }
+          const womenBtn = document.getElementById('sectionWomenBtn');
+          if (womenBtn) womenBtn.style.display = adminExtSectionHidden('women') ? 'none' : 'flex';
+          const vipBtn = document.getElementById('sectionVipBtn');
+          if (vipBtn && currentUser && currentUser.role === 'admin') {
+            vipBtn.style.display = adminExtSectionHidden('vip') ? 'none' : 'flex';
+          }
+          if (typeof updateAmountFilterOptions === 'function') updateAmountFilterOptions();
+        } catch (e) {
+          console.warn('adminExtApplyContent:', e);
+        }
+      }
+
+      function adminExtAfterLogin() {
+        if (!currentUser) return;
+        loadAdminExtSettings();
+      }
+
+      function adminExtOnSettingsChanged() {
+        if (!currentUser) return;
+        loadAdminExtSettings();
+      }
+      /* ---------------- فتح/إغلاق اللوحة والتبويبات ---------------- */
+      async function adminExtOpen() {
+        if (!currentUser || currentUser.role !== 'admin') return alert('لوحة التحكم الشاملة للأدمن فقط.');
+        const modal = document.getElementById('saModal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        await loadAdminExtSettings();
+        await adminExtRefreshData();
+        adminExtSetTab(adminExtTab || 'clients');
+      }
+
+      function adminExtClose() {
+        const modal = document.getElementById('saModal');
+        if (modal) modal.style.display = 'none';
+      }
+
+      async function adminExtRefreshData() {
+        const jobs = [fetchClientsFromCloud(true), fetchCrmUsersFromCloud(), fetchActivityLogs()];
+        if (canAccessVip()) {
+          jobs.push(fetchVipClientsFromCloud());
+          jobs.push(fetchVipPaymentsFromCloud());
+        }
+        await Promise.allSettled(jobs);
+        adminExtRenderAll();
+      }
+
+      function adminExtRenderAll() {
+        adminExtRenderClients();
+        adminExtRenderPayments();
+        adminExtRenderUsers();
+        adminExtRenderContentForm();
+        adminExtRenderSettings();
+        adminExtFillClientDatalist();
+      }
+
+      function adminExtSetTab(tab) {
+        adminExtTab = tab || 'clients';
+        document.querySelectorAll('#saModal .sa-tab').forEach(btn => {
+          btn.classList.toggle('sa-tab-active', btn.dataset.saTab === adminExtTab);
+        });
+        const map = { clients: 'saPaneClients', payments: 'saPanePayments', users: 'saPaneUsers', content: 'saPaneContent', settings: 'saPaneSettings' };
+        Object.keys(map).forEach(k => {
+          const el = document.getElementById(map[k]);
+          if (el) el.classList.toggle('sa-pane-active', k === adminExtTab);
+        });
+        if (adminExtTab === 'clients') adminExtRenderClients();
+        if (adminExtTab === 'payments') adminExtRenderPayments();
+        if (adminExtTab === 'users') adminExtRenderUsers();
+        if (adminExtTab === 'content') adminExtRenderContentForm();
+        if (adminExtTab === 'settings') adminExtRenderSettings();
+      }
+
+      /* ---------------- العملاء ---------------- */
+      function adminExtCategoryLabel(category) {
+        const labels = (adminExtContent && adminExtContent.section_labels) || ADMIN_EXT_CONTENT_DEFAULTS.section_labels;
+        if (category === 'women') return labels.women;
+        if (category === 'general') return 'عام';
+        return labels.men;
+      }
+
+      function adminExtCategoryClass(category) {
+        if (category === 'women') return 'sa-badge-women';
+        if (category === 'general') return 'sa-badge-pending';
+        return 'sa-badge-men';
+      }
+
+      function adminExtStatusClass(status) {
+        const s = String(status || '');
+        if (s === 'تم' || s === 'متابعة') return 'sa-badge-done';
+        if (s === 'لم يرد' || s === 'تذكير') return 'sa-badge-warn';
+        return 'sa-badge-pending';
+      }
+
+      function adminExtMoney(value) {
+        return (Number(value) || 0).toLocaleString('ar-EG');
+      }
+
+      function adminExtClientLabel(c) {
+        return `${c.name || 'بدون اسم'} — ${c.phone || 'بدون رقم'}`;
+      }
+
+      function adminExtFindClient(id) {
+        return clients.find(c => String(c.id) === String(id)) || null;
+      }
+
+      function adminExtGetFilteredClients() {
+        const q = String(adminExtClientFilter.q || '').trim().toLowerCase();
+        const sec = adminExtClientFilter.section;
+        const st = adminExtClientFilter.status;
+        const digits = q.replace(/\D+/g, '');
+        return clients.filter(c => {
+          const cat = c.category || 'men';
+          if (sec !== 'all') {
+            if (sec === 'men' && !(cat === 'men' || cat === 'general')) return false;
+            if (sec === 'women' && cat !== 'women') return false;
+          }
+          if (st !== 'all' && String(c.status || '') !== st) return false;
+          if (!q) return true;
+          const haystack = `${c.name || ''} ${c.phone || ''} ${c.notes || ''} ${c.assigned_username || ''}`.toLowerCase();
+          if (haystack.indexOf(q) !== -1) return true;
+          if (digits && String(c.phone || '').replace(/\D+/g, '').indexOf(digits) !== -1) return true;
+          return false;
+        }).sort((a, b) => {
+          const da = String(a.date || '');
+          const db = String(b.date || '');
+          if (da !== db) return db.localeCompare(da);
+          return (Number(b.id) || 0) - (Number(a.id) || 0);
+        });
+      }
+
+      function adminExtRenderClients() {
+        const tbody = document.getElementById('saClientsBody');
+        if (!tbody) return;
+        const list = adminExtGetFilteredClients();
+        const countEl = document.getElementById('saClientCount');
+        if (countEl) countEl.innerText = `${list.length.toLocaleString('ar-EG')} عميل`;
+        const totalPages = Math.max(1, Math.ceil(list.length / adminExtClientFilter.size));
+        if (adminExtClientFilter.page > totalPages) adminExtClientFilter.page = totalPages;
+        const start = (adminExtClientFilter.page - 1) * adminExtClientFilter.size;
+        const pageItems = list.slice(start, start + adminExtClientFilter.size);
+        if (!pageItems.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="sa-empty">مفيش عملاء مطابقين للفلتر الحالي.</td></tr>';
+        } else {
+          tbody.innerHTML = pageItems.map(c => {
+            const cat = c.category || 'men';
+            const status = String(c.status || 'لم يتم');
+            const options = ['لم يتم', 'تم', 'لم يرد', 'تذكير', 'متابعة']
+              .map(s => `<option value="${s}"${s === status ? ' selected' : ''}>${s}</option>`).join('');
+            const lastContact = c.last_whatsapp_contact_at || c.contacted_at || '';
+            return `<tr data-sa-client-row="${escapeHtml(String(c.id))}">
+              <td>
+                <div class="sa-name">${escapeHtml(c.name || 'بدون اسم')}</div>
+                <div class="sa-sub" dir="ltr">${escapeHtml(c.phone || '-')}</div>
+              </td>
+              <td><span class="sa-badge ${adminExtCategoryClass(cat)}">${escapeHtml(adminExtCategoryLabel(cat))}</span></td>
+              <td>
+                <select class="sa-inline-status" data-sa-status-id="${escapeHtml(String(c.id))}">${options}</select>
+              </td>
+              <td class="whitespace-nowrap"><b>${adminExtMoney(c.amount)}</b> <span class="sa-sub">ج.م</span></td>
+              <td class="whitespace-nowrap hidden md:table-cell">${escapeHtml(c.assigned_username || '—')}</td>
+              <td class="sa-sub whitespace-nowrap hidden md:table-cell">${escapeHtml(String(lastContact || '—'))}</td>
+              <td>
+                <div class="sa-row-actions">
+                  <button type="button" class="sa-btn sa-btn-ghost sa-btn-xs" data-sa-act="edit" data-sa-id="${escapeHtml(String(c.id))}">✏️<span class="hidden sm:inline">تعديل</span></button>
+                  <button type="button" class="sa-btn sa-btn-green sa-btn-xs" data-sa-act="pay" data-sa-id="${escapeHtml(String(c.id))}">💵<span class="hidden sm:inline">دفعة</span></button>
+                  <button type="button" class="sa-btn sa-btn-danger sa-btn-xs" data-sa-act="del" data-sa-id="${escapeHtml(String(c.id))}">🗑️</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+        const info = document.getElementById('saClientsPagerInfo');
+        if (info) {
+          const from = list.length ? start + 1 : 0;
+          const to = Math.min(list.length, start + adminExtClientFilter.size);
+          info.innerText = `بيظهر ${from.toLocaleString('ar-EG')}–${to.toLocaleString('ar-EG')} من ${list.length.toLocaleString('ar-EG')} — صفحة ${adminExtClientFilter.page} من ${totalPages}`;
+        }
+        const prev = document.getElementById('saClientsPrev');
+        const next = document.getElementById('saClientsNext');
+        if (prev) prev.disabled = adminExtClientFilter.page <= 1;
+        if (next) next.disabled = adminExtClientFilter.page >= totalPages;
+      }
+
+      function adminExtFillClientDatalist() {
+        const dl = document.getElementById('saClientDatalist');
+        if (!dl) return;
+        dl.innerHTML = clients.map(c => `<option value="${escapeHtml(adminExtClientLabel(c))}"></option>`).join('');
+        const vipSel = document.getElementById('saVipPayClientSelect');
+        if (vipSel) {
+          const prev = vipSel.value;
+          vipSel.innerHTML = '<option value="">-- اختر عميل VIP --</option>' + vipClients.map(c =>
+            `<option value="${escapeHtml(String(c.id))}">${escapeHtml(c.name || 'بدون اسم')} — ${escapeHtml(c.phone || '')}</option>`
+          ).join('');
+          if ([...vipSel.options].some(o => o.value === prev)) vipSel.value = prev;
+        }
+        const monthInput = document.getElementById('saVipPayMonth');
+        if (monthInput && !monthInput.value) {
+          monthInput.value = (typeof vipOpenMonthKey === 'function' ? vipOpenMonthKey() : new Date().toISOString().slice(0, 7));
+        }
+      }
+
+      function adminExtFindClientByInput(inputEl) {
+        if (!inputEl) return null;
+        const raw = String(inputEl.value || '').trim();
+        if (!raw) return null;
+        const exact = clients.find(c => adminExtClientLabel(c) === raw);
+        if (exact) return exact;
+        const digits = raw.replace(/\D+/g, '');
+        if (digits.length >= 6) {
+          const byPhone = clients.find(c => String(c.phone || '').replace(/\D+/g, '').endsWith(digits) || String(c.phone || '').replace(/\D+/g, '') === digits);
+          if (byPhone) return byPhone;
+        }
+        const byName = clients.find(c => String(c.name || '').trim() === raw);
+        return byName || null;
+      }
+
+      /* ---------------- نافذة تعديل/إضافة عميل ---------------- */
+      function adminExtOpenClientDialog(id) {
+        const dlg = document.getElementById('saClientDialog');
+        if (!dlg) return;
+        adminExtEditingClientId = id ? String(id) : null;
+        const c = id ? adminExtFindClient(id) : null;
+        const set = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val == null ? '' : val; };
+        document.getElementById('saClientDialogTitle').innerText = c ? 'تعديل بيانات العميل' : 'إضافة عميل جديد';
+        set('saClientId', c ? c.id : '');
+        set('saClientName', c ? (c.name || '') : '');
+        set('saClientPhone', c ? (c.phone || '') : '');
+        set('saClientAmount', c ? (Number(c.amount) || 0) : 0);
+        set('saClientCategory', c ? (c.category === 'women' ? 'women' : 'men') : (adminExtClientFilter.section === 'women' ? 'women' : 'men'));
+        set('saClientStatus', c ? (c.status || 'لم يتم') : 'لم يتم');
+        set('saClientDate', c && c.date ? String(c.date).slice(0, 10) : new Date().toISOString().slice(0, 10));
+        set('saClientContactedAt', c ? (c.contacted_at || '') : '');
+        set('saClientNotes', c ? (c.notes || '') : '');
+        const assignedSel = document.getElementById('saClientAssigned');
+        if (assignedSel) {
+          const cat = c ? (c.category === 'women' ? 'female' : 'male') : (document.getElementById('saClientCategory').value === 'women' ? 'female' : 'male');
+          const agents = crmUsersList.filter(u => u.role === 'agent' && u.is_active);
+          assignedSel.innerHTML = '<option value="">بدون إسناد (توزيع تلقائي)</option>' + agents.map(u =>
+            `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${u.gender === 'female' ? 'سيدات' : 'رجال'})</option>`
+          ).join('');
+          assignedSel.value = c && c.assigned_username ? c.assigned_username : '';
+          if (![...assignedSel.options].some(o => o.value === assignedSel.value)) assignedSel.value = '';
+          if (cat === 'female') {
+            const firstFemale = agents.find(u => u.gender === 'female');
+            if (!c && firstFemale) assignedSel.value = '';
+          }
+        }
+        const delBtn = document.getElementById('saClientDialogDelete');
+        if (delBtn) delBtn.style.display = c ? 'inline-flex' : 'none';
+        const hint = document.getElementById('saClientDialogHint');
+        if (hint) hint.innerText = c
+          ? 'أي تعديل هنا بيتحفظ في السحابة وبيظهر لكل اليوزرز فورًا، وبيتسجل في سجل الحركات.'
+          : 'العميل الجديد بيتحفظ في السحابة وبيظهر لكل اليوزرز فورًا.';
+        dlg.style.display = 'flex';
+      }
+
+      function adminExtCloseClientDialog() {
+        const dlg = document.getElementById('saClientDialog');
+        if (dlg) dlg.style.display = 'none';
+        adminExtEditingClientId = null;
+      }
+
+      async function adminExtSaveClient() {
+        const btn = document.getElementById('saClientDialogSave');
+        const id = adminExtEditingClientId;
+        const name = String(document.getElementById('saClientName').value || '').trim();
+        const phone = normalizePhoneNumber(document.getElementById('saClientPhone').value || '');
+        const amount = Number(document.getElementById('saClientAmount').value) || 0;
+        const category = document.getElementById('saClientCategory').value === 'women' ? 'women' : 'men';
+        const status = document.getElementById('saClientStatus').value || 'لم يتم';
+        const assigned = document.getElementById('saClientAssigned').value || null;
+        const dateVal = document.getElementById('saClientDate').value || new Date().toISOString().slice(0, 10);
+        const contactedAt = String(document.getElementById('saClientContactedAt').value || '').trim();
+        const notes = String(document.getElementById('saClientNotes').value || '').trim();
+        if (!name) return alert('اكتب اسم العميل.');
+        if (!phone) return alert('اكتب رقم الهاتف.');
+        const existing = id ? adminExtFindClient(id) : null;
+        const payload = {
+          name: name,
+          phone: phone,
+          amount: amount,
+          status: status,
+          category: category,
+          assigned_username: assigned,
+          employee: existing ? existing.employee : (assigned || ''),
+          notes: notes,
+          contacted_at: contactedAt || (existing ? (existing.contacted_at || '') : ''),
+          date: dateVal || (existing ? existing.date : new Date().toISOString().slice(0, 10))
+        };
+        if (!existing) {
+          payload.whatsapp_contact_count = 0;
+        }
+        if (btn) { btn.disabled = true; btn.innerText = 'جاري الحفظ...'; }
+        try {
+          if (!supabase) throw new Error('مفيش اتصال بالسحابة');
+          const res = existing
+            ? await supabase.from('clients').update(payload).eq('id', existing.id)
+            : await supabase.from('clients').insert([payload]);
+          if (res.error) throw res.error;
+          await logActivity(existing ? 'تعديل بيانات' : 'إضافة عميل', currentUser.username, name,
+            `${existing ? 'تعديل' : 'إضافة'} من لوحة التحكم [${phone}] — القسم: ${category} — الحالة: ${status} — المبلغ: ${amount}`);
+          adminExtCloseClientDialog();
+          await fetchClientsFromCloud(true);
+          adminExtRenderClients();
+          adminExtFillClientDatalist();
+        } catch (e) {
+          alert('تعذر الحفظ: ' + errText(e));
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerText = '💾 حفظ في السحابة'; }
+        }
+      }
+
+      async function adminExtDeleteClient(id) {
+        const c = adminExtFindClient(id);
+        if (!c) return;
+        if (!confirm(`حذف العميل «${c.name || 'بدون اسم'}» — ${c.phone || ''}؟\n\nالحذف نهائي من جدول العملاء (بيتسجل في سجل الحركات).`)) return;
+        try {
+          const { error } = await supabase.from('clients').delete().eq('id', c.id);
+          if (error) throw error;
+          await logActivity('حذف عميل', currentUser.username, c.name || '-', `حذف من لوحة التحكم [${c.phone || ''}] — مبلغ ${Number(c.amount) || 0} ج.م`);
+          adminExtCloseClientDialog();
+          await fetchClientsFromCloud(true);
+          adminExtRenderClients();
+          adminExtFillClientDatalist();
+        } catch (e) {
+          alert('تعذر الحذف: ' + errText(e));
+        }
+      }
+
+      async function adminExtUpdateClientStatus(id, status) {
+        const c = adminExtFindClient(id);
+        if (!c) return;
+        const oldStatus = String(c.status || '');
+        if (oldStatus === status) return;
+        const patch = { status: status };
+        if (status !== 'لم يتم' && !c.contacted_at) patch.contacted_at = getCurrentFormattedTimestamp();
+        try {
+          const { error } = await supabase.from('clients').update(patch).eq('id', c.id);
+          if (error) throw error;
+          await logActivity('تغيير حالة', currentUser.username, c.name || '-', `الحالة: ${oldStatus || 'فارغة'} ← ${status} (لوحة التحكم)`);
+          await fetchClientsFromCloud(true);
+          adminExtRenderClients();
+        } catch (e) {
+          alert('تعذر تغيير الحالة: ' + errText(e));
+          adminExtRenderClients();
+        }
+      }
+
+      async function adminExtQuickPayment(id) {
+        const c = adminExtFindClient(id);
+        if (!c) return;
+        const raw = prompt(`تسجيل دفعة لـ ${c.name || 'العميل'}\nالمبلغ الحالي: ${adminExtMoney(c.amount)} ج.م\n\nاكتب مبلغ الدفعة (ج.م):`, '');
+        if (raw === null) return;
+        const add = Number(raw);
+        if (!Number.isFinite(add) || add <= 0) return alert('اكتب مبلغ أكبر من صفر.');
+        const newAmount = (Number(c.amount) || 0) + add;
+        try {
+          const { error } = await supabase.from('clients').update({ amount: newAmount }).eq('id', c.id);
+          if (error) throw error;
+          await logActivity('دفعة', currentUser.username, c.name || '-', `دفعة ${add} ج.م — المبلغ: ${Number(c.amount) || 0} ← ${newAmount} (لوحة التحكم)`);
+          await fetchClientsFromCloud(true);
+          adminExtRenderClients();
+        } catch (e) {
+          alert('تعذر تسجيل الدفعة: ' + errText(e));
+        }
+      }
+      /* ---------------- الدفعات والتواصل ---------------- */
+      function adminExtRenderPayments() {
+        const tbody = document.getElementById('saRecentPaymentsBody');
+        if (!tbody) return;
+        const rows = [];
+        (vipPayments || []).forEach(p => {
+          const c = vipClients.find(x => String(x.id) === String(p.vip_client_id));
+          rows.push({
+            name: c ? (c.name || 'بدون اسم') : 'عميل VIP',
+            type: 'VIP',
+            amount: Number(p.amount) || 0,
+            ts: p.created_at || (String(p.payment_month || '').slice(0, 10)),
+            note: p.notes || ''
+          });
+        });
+        (activityLogs || []).forEach(l => {
+          if (String(l.action_type || '').indexOf('دفعة') === -1) return;
+          const m = String(l.details || '').match(/(\d+(?:\.\d+)?)\s*ج/);
+          rows.push({
+            name: l.client_name || '-',
+            type: 'عادي',
+            amount: m ? Number(m[1]) : 0,
+            ts: l.created_at || '',
+            note: l.details || ''
+          });
+        });
+        rows.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+        const top = rows.slice(0, 25);
+        if (!top.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="sa-empty">مفيش دفعات مسجلة لسه.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = top.map(r => `<tr>
+          <td class="sa-name">${escapeHtml(r.name)}</td>
+          <td><span class="sa-badge ${r.type === 'VIP' ? 'sa-badge-vip' : 'sa-badge-men'}">${r.type}</span></td>
+          <td class="whitespace-nowrap"><b>${adminExtMoney(r.amount)}</b> <span class="sa-sub">ج.م</span></td>
+          <td class="sa-sub whitespace-nowrap">${escapeHtml(String(r.ts || '').replace('T', ' ').slice(0, 16))}</td>
+        </tr>`).join('');
+      }
+
+      async function adminExtSaveStandardPayment() {
+        const input = document.getElementById('saPayClientInput');
+        const c = adminExtFindClientByInput(input);
+        if (!c) return alert('اختار العميل من القائمة (اكتب أول حروف الاسم أو الرقم).');
+        const add = Number(document.getElementById('saPayAmount').value);
+        if (!Number.isFinite(add) || add <= 0) return alert('اكتب مبلغ أكبر من صفر.');
+        const note = String(document.getElementById('saPayNote').value || '').trim();
+        const newAmount = (Number(c.amount) || 0) + add;
+        const btn = document.getElementById('saBtnSaveStandardPayment');
+        if (btn) btn.disabled = true;
+        try {
+          const { error } = await supabase.from('clients').update({ amount: newAmount }).eq('id', c.id);
+          if (error) throw error;
+          await logActivity('دفعة', currentUser.username, c.name || '-', `دفعة ${add} ج.م — المبلغ: ${Number(c.amount) || 0} ← ${newAmount}${note ? '؛ ' + note : ''}`);
+          document.getElementById('saPayAmount').value = '';
+          document.getElementById('saPayNote').value = '';
+          if (input) input.value = '';
+          await fetchClientsFromCloud(true);
+          await fetchActivityLogs();
+          adminExtRenderClients();
+          adminExtRenderPayments();
+          alert(`✅ تم تسجيل الدفعة.\nمبلغ ${c.name || 'العميل'} بقى ${adminExtMoney(newAmount)} ج.م.`);
+        } catch (e) {
+          alert('تعذر تسجيل الدفعة: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function adminExtSaveVipPayment() {
+        if (!canAccessVip()) return alert('قسم VIP مش متاح للحساب ده.');
+        const sel = document.getElementById('saVipPayClientSelect');
+        const clientId = sel ? sel.value : '';
+        const client = vipClients.find(c => String(c.id) === String(clientId));
+        if (!client) return alert('اختار عميل VIP.');
+        const month = String(document.getElementById('saVipPayMonth').value || '');
+        const amount = Number(document.getElementById('saVipPayAmount').value);
+        const note = String(document.getElementById('saVipPayNote').value || '').trim();
+        if (!/^\d{4}-\d{2}$/.test(month)) return alert('اختار شهر صحيح.');
+        if (!Number.isFinite(amount) || amount <= 0) return alert('اكتب مبلغ أكبر من صفر.');
+        if (typeof vipIsMonthClosed === 'function' && vipIsMonthClosed(month)) {
+          if (!confirm(`شهر ${vipMonthLabel(month)} مقفول.\n\nالدفعة هتتسجل كتعديل على الشهر المقفول، وهتظهر في الأرشيف، ومش هتدخل في عداد الشهر الحالي.\n\nتكمل؟`)) return;
+        }
+        const btn = document.getElementById('saBtnSaveVipPayment');
+        if (btn) btn.disabled = true;
+        try {
+          const payment = { vip_client_id: client.id, payment_month: `${month}-01`, amount: amount, notes: note, created_by: currentUser.username };
+          const { data, error } = await supabase.from('vip_client_payments').insert([payment]).select('*').single();
+          if (error) throw error;
+          if (data) vipPayments.unshift(data);
+          await logActivity('VIP دفعة شهرية', currentUser.username, client.name || 'بدون اسم', `إضافة دفعة ${amount} ج.م عن ${month}${note ? '؛ ' + note : ''} (لوحة التحكم)`);
+          document.getElementById('saVipPayAmount').value = '';
+          document.getElementById('saVipPayNote').value = '';
+          await fetchVipPaymentsFromCloud();
+          await fetchActivityLogs();
+          updateVipDashboard();
+          renderVipTable();
+          adminExtRenderPayments();
+          alert(`✅ تم تسجيل دفعة ${adminExtMoney(amount)} ج.م لـ ${client.name || 'العميل'} عن ${vipMonthLabel(month)}.`);
+        } catch (e) {
+          alert('تعذر تسجيل دفعة VIP: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function adminExtSaveContact() {
+        const input = document.getElementById('saContactClientInput');
+        const c = adminExtFindClientByInput(input);
+        if (!c) return alert('اختار العميل من القائمة.');
+        const status = document.getElementById('saContactStatus').value || 'تم';
+        const inc = Math.max(0, parseInt(document.getElementById('saContactIncrement').value, 10) || 0);
+        const newCount = (Number(c.whatsapp_contact_count) || 0) + inc;
+        const patch = { status: status, contacted_at: getCurrentFormattedTimestamp(), whatsapp_contact_count: newCount };
+        const btn = document.getElementById('saBtnSaveContact');
+        if (btn) btn.disabled = true;
+        try {
+          const { error } = await supabase.from('clients').update(patch).eq('id', c.id);
+          if (error) throw error;
+          await logActivity('تسجيل تواصل', currentUser.username, c.name || '-', `نتيجة التواصل: ${status} — عدد التواصلات: ${newCount} (لوحة التحكم)`);
+          if (input) input.value = '';
+          await fetchClientsFromCloud(true);
+          await fetchActivityLogs();
+          adminExtRenderClients();
+          adminExtRenderPayments();
+          alert(`✅ اتسجل التواصل مع ${c.name || 'العميل'} — الحالة: ${status}.`);
+        } catch (e) {
+          alert('تعذر تسجيل التواصل: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      /* ---------------- اليوزرات ---------------- */
+      function adminExtRenderUsers() {
+        const tbody = document.getElementById('saUsersBody');
+        if (!tbody) return;
+        if (!crmUsersList.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="sa-empty">مفيش يوزرات متسجلة.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = crmUsersList.map(u => {
+          const assigned = clients.filter(c => c.assigned_username === u.username).length;
+          const roleLabel = u.role === 'admin' ? '👑 مدير' : (u.role === 'vip' ? '⭐ VIP' : 'موظف');
+          const genderLabel = u.role === 'vip' ? 'VIP' : (u.gender === 'female' ? 'سيدات' : 'رجال');
+          const genderClass = u.role === 'vip' ? 'sa-badge-vip' : (u.gender === 'female' ? 'sa-badge-women' : 'sa-badge-men');
+          const quota = u.client_quota == null ? 'تلقائي' : Number(u.client_quota).toLocaleString('ar-EG');
+          const isAdmin = u.username === 'admin';
+          return `<tr>
+            <td><div class="sa-name" dir="ltr" style="text-align:right">${escapeHtml(u.username)}</div><div class="sa-sub">${u.auth_user_id ? 'مرتبط بنظام الدخول' : 'محتاج ضبط باسورد'}</div></td>
+            <td><span class="sa-badge ${genderClass}">${escapeHtml(genderLabel)}</span></td>
+            <td class="whitespace-nowrap">${roleLabel}</td>
+            <td class="whitespace-nowrap">${escapeHtml(String(quota))}</td>
+            <td class="whitespace-nowrap">${assigned.toLocaleString('ar-EG')}</td>
+            <td><span class="sa-badge ${u.is_active ? 'sa-badge-done' : 'sa-badge-bad'}">${u.is_active ? 'نشط' : 'موقوف'}</span></td>
+            <td>
+              <div class="sa-row-actions">
+                <button type="button" class="sa-btn sa-btn-ghost sa-btn-xs" data-sa-user-act="edit" data-sa-user-id="${escapeHtml(String(u.id))}">✏️ تعديل</button>
+                <button type="button" class="sa-btn sa-btn-ghost sa-btn-xs" data-sa-user-act="password" data-sa-user-id="${escapeHtml(String(u.id))}">🔑</button>
+                ${isAdmin ? '' : `<button type="button" class="sa-btn sa-btn-ghost sa-btn-xs" data-sa-user-act="toggle" data-sa-user-id="${escapeHtml(String(u.id))}">${u.is_active ? 'إيقاف' : 'تفعيل'}</button>
+                <button type="button" class="sa-btn sa-btn-danger sa-btn-xs" data-sa-user-act="delete" data-sa-user-id="${escapeHtml(String(u.id))}">🗑️</button>`}
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function adminExtOpenUserDialog(id) {
+        const u = crmUsersList.find(x => String(x.id) === String(id));
+        if (!u) return;
+        adminExtEditingUserId = String(u.id);
+        document.getElementById('saUserDialogTitle').innerText = `تعديل اليوزر: ${u.username}`;
+        document.getElementById('saUserId').value = u.id;
+        document.getElementById('saUsername').value = u.username || '';
+        document.getElementById('saUserGender').value = u.gender === 'female' ? 'female' : (u.role === 'vip' ? 'vip' : 'male');
+        document.getElementById('saUserRole').value = u.role || 'agent';
+        document.getElementById('saUserQuota').value = u.client_quota == null ? '' : u.client_quota;
+        document.getElementById('saUserActive').checked = !!u.is_active;
+        document.getElementById('saUserDialog').style.display = 'flex';
+      }
+
+      function adminExtCloseUserDialog() {
+        document.getElementById('saUserDialog').style.display = 'none';
+        adminExtEditingUserId = null;
+      }
+
+      async function adminExtSaveUser() {
+        const u = crmUsersList.find(x => String(x.id) === String(adminExtEditingUserId));
+        if (!u) return;
+        const btn = document.getElementById('saUserDialogSave');
+        const newUsername = String(document.getElementById('saUsername').value || '').trim().toLowerCase();
+        const genderSel = document.getElementById('saUserGender').value;
+        const role = document.getElementById('saUserRole').value;
+        const quotaRaw = String(document.getElementById('saUserQuota').value || '').trim();
+        const active = document.getElementById('saUserActive').checked;
+        if (newUsername !== u.username && !/^[a-z0-9][a-z0-9._-]{0,39}$/.test(newUsername)) return alert('اسم اليوزر غير صحيح (حروف إنجليزية وأرقام فقط).');
+        if (newUsername === 'admin' && u.username !== 'admin') return alert('اسم admin محجوز.');
+        const quota = quotaRaw === '' ? null : Number(quotaRaw);
+        if (quota !== null && (!Number.isSafeInteger(quota) || quota < 0)) return alert('الحصة لازم تكون رقم صحيح أو فارغة.');
+        if (btn) btn.disabled = true;
+        try {
+          if (newUsername !== u.username) {
+            await manageAccount({ action: 'rename', id: u.id, new_username: newUsername });
+            await logActivity('إدارة اليوزرات', currentUser.username, u.username, `تعديل الاسم: ${u.username} ← ${newUsername} (لوحة التحكم)`);
+          }
+          if (quota !== (u.client_quota == null ? null : Number(u.client_quota))) {
+            await manageAccount({ action: 'quota', id: u.id, client_quota: quota });
+            await logActivity('إدارة اليوزرات', currentUser.username, newUsername, `الحصة: ${quota == null ? 'تلقائي' : quota} (لوحة التحكم)`);
+          }
+          const patch = {};
+          if (role !== u.role) patch.role = role;
+          const gender = role === 'vip' ? 'male' : (genderSel === 'female' ? 'female' : 'male');
+          if (gender !== u.gender) patch.gender = gender;
+          if (active !== !!u.is_active) patch.is_active = active;
+          if (Object.keys(patch).length) {
+            const { error } = await supabase.from('crm_users').update(patch).eq('id', u.id);
+            if (error) throw error;
+            await logActivity('إدارة اليوزرات', currentUser.username, newUsername,
+              `تعديل صلاحية: ${Object.keys(patch).map(k => k + '=' + patch[k]).join('، ')} (لوحة التحكم)`);
+            if (role === 'vip') {
+              await supabase.from('clients').update({ assigned_username: null }).eq('assigned_username', newUsername);
+            }
+          }
+          adminExtCloseUserDialog();
+          await fetchCrmUsersFromCloud();
+          await fetchClientsFromCloud(true);
+          adminExtRenderUsers();
+          adminExtRenderClients();
+        } catch (e) {
+          alert('تعذر حفظ اليوزر: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function adminExtUserAction(id, action) {
+        const u = crmUsersList.find(x => String(x.id) === String(id));
+        if (!u) return;
+        if (action === 'password') {
+          const pw = prompt(`باسورد جديد لليوزر ${u.username} (10 خانات على الأقل):`);
+          if (pw === null) return;
+          if (pw.length < 10) return alert('كلمة المرور يجب ألا تقل عن 10 خانات.');
+          try {
+            const res = await manageAccount({ action: 'password', id: u.id, password: pw });
+            await logActivity('إدارة اليوزرات', currentUser.username, u.username, 'تغيير كلمة المرور (لوحة التحكم)');
+            alert(res.message || 'تم تغيير كلمة المرور.');
+          } catch (e) {
+            alert('تعذر تغيير الباسورد: ' + errText(e));
+          }
+          return;
+        }
+        if (action === 'toggle') {
+          if (!confirm(u.is_active ? `إيقاف حساب ${u.username}؟` : `تفعيل حساب ${u.username}؟`)) return;
+          try {
+            const res = await manageAccount({ action: 'toggle', id: u.id });
+            await logActivity('إدارة اليوزرات', currentUser.username, u.username, u.is_active ? 'إيقاف الحساب' : 'تفعيل الحساب');
+            await fetchCrmUsersFromCloud();
+            adminExtRenderUsers();
+            if (res && res.message) alert(res.message);
+          } catch (e) {
+            alert('تعذر تغيير حالة الحساب: ' + errText(e));
+          }
+          return;
+        }
+        if (action === 'delete') {
+          if (!confirm(`حذف اليوزر ${u.username}؟\n\nبيانات العملاء مش هتتمسح.`)) return;
+          try {
+            const res = await manageAccount({ action: 'delete', id: u.id });
+            await logActivity('إدارة اليوزرات', currentUser.username, u.username, 'حذف الحساب (لوحة التحكم)');
+            await fetchCrmUsersFromCloud();
+            await fetchClientsFromCloud(true);
+            adminExtRenderUsers();
+            if (res && res.message) alert(res.message);
+          } catch (e) {
+            alert('تعذر حذف اليوزر: ' + errText(e));
+          }
+        }
+      }
+
+      async function adminExtAddUser() {
+        const username = String(document.getElementById('saNewUsername').value || '').trim().toLowerCase();
+        const password = String(document.getElementById('saNewPassword').value || '');
+        const gender = document.getElementById('saNewGender').value;
+        let role = document.getElementById('saNewRole').value;
+        const quotaRaw = String(document.getElementById('saNewQuota').value || '').trim();
+        if (!/^[a-z0-9][a-z0-9._-]{0,39}$/.test(username)) return alert('اسم اليوزر غير صحيح (حروف إنجليزية وأرقام فقط).');
+        if (password.length < 10) return alert('كلمة المرور يجب ألا تقل عن 10 خانات.');
+        if (gender === 'vip') role = 'vip';
+        if (role === 'vip' && gender !== 'vip') { /* قسم VIP */ }
+        const quota = quotaRaw === '' ? null : Number(quotaRaw);
+        if (quota !== null && (!Number.isSafeInteger(quota) || quota < 0)) return alert('الحصة لازم تكون رقم صحيح أو فارغة.');
+        const btn = document.getElementById('saBtnAddUser');
+        if (btn) btn.disabled = true;
+        try {
+          const payload = { action: 'create', username: username, password: password, gender: gender, role: role, client_quota: quota };
+          const res = await manageAccount(payload);
+          await logActivity('إدارة اليوزرات', currentUser.username, username, `إضافة يوزر جديد — القسم: ${gender} — الصلاحية: ${role}`);
+          document.getElementById('saNewUsername').value = '';
+          document.getElementById('saNewPassword').value = '';
+          document.getElementById('saNewQuota').value = '';
+          await fetchCrmUsersFromCloud();
+          await fetchClientsFromCloud(true);
+          adminExtRenderUsers();
+          alert(res.message || 'تمت إضافة اليوزر.');
+        } catch (e) {
+          alert('تعذر إضافة اليوزر: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+      /* ---------------- محتوى الصفحة ---------------- */
+      function adminExtRenderContentForm() {
+        const c = adminExtContent || ADMIN_EXT_CONTENT_DEFAULTS;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+        set('saContentAppName', c.app_name);
+        set('saContentLabelMen', c.section_labels.men);
+        set('saContentLabelWomen', c.section_labels.women);
+        set('saContentLabelVip', c.section_labels.vip);
+        set('saContentWaMessage', c.wa_message);
+        set('saContentFollowupTitle', c.followup_title);
+        set('saContentFollowupSubtitle', c.followup_subtitle);
+        const en = document.getElementById('saNoticeEnabled');
+        if (en) en.checked = !!(c.notice && c.notice.enabled);
+        set('saNoticeInput', (c.notice && c.notice.text) || '');
+        adminExtRenderPackages();
+      }
+
+      function adminExtRenderPackages() {
+        const wrap = document.getElementById('saPackagesList');
+        if (!wrap) return;
+        const list = (adminExtContent && Array.isArray(adminExtContent.packages)) ? adminExtContent.packages : [];
+        if (!list.length) {
+          wrap.innerHTML = '<p class="sa-hint">مفيش باقات مضافة. الفلتر شغال بالقيم الافتراضية (100 : 5000).</p>';
+          return;
+        }
+        wrap.innerHTML = list.map((p, i) => `<div class="sa-pkg-row" data-sa-pkg-row="${i}">
+          <input type="text" class="sa-input" data-sa-pkg-name="${i}" value="${escapeHtml(p.name || '')}" placeholder="اسم الباقة">
+          <input type="number" class="sa-input" data-sa-pkg-price="${i}" value="${Number(p.price) || 0}" min="1" step="any" placeholder="السعر">
+          <button type="button" class="sa-btn sa-btn-danger sa-btn-xs" data-sa-pkg-del="${i}">🗑️</button>
+        </div>`).join('');
+      }
+
+      function adminExtCollectPackages() {
+        const rows = document.querySelectorAll('#saPackagesList [data-sa-pkg-row]');
+        const out = [];
+        rows.forEach(row => {
+          const i = row.getAttribute('data-sa-pkg-row');
+          const nameEl = document.querySelector(`#saPackagesList [data-sa-pkg-name="${i}"]`);
+          const priceEl = document.querySelector(`#saPackagesList [data-sa-pkg-price="${i}"]`);
+          const price = Number(priceEl && priceEl.value) || 0;
+          if (price > 0) out.push({ name: String((nameEl && nameEl.value) || '').trim() || 'باقة', price: price });
+        });
+        return out;
+      }
+
+      async function adminExtSaveContent() {
+        const btn = document.getElementById('saBtnSaveContent');
+        const status = document.getElementById('saContentStatus');
+        const payload = {
+          app_name: String(document.getElementById('saContentAppName').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.app_name,
+          section_labels: {
+            men: String(document.getElementById('saContentLabelMen').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.section_labels.men,
+            women: String(document.getElementById('saContentLabelWomen').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.section_labels.women,
+            vip: String(document.getElementById('saContentLabelVip').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.section_labels.vip
+          },
+          wa_message: String(document.getElementById('saContentWaMessage').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.wa_message,
+          followup_title: String(document.getElementById('saContentFollowupTitle').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.followup_title,
+          followup_subtitle: String(document.getElementById('saContentFollowupSubtitle').value || '').trim() || ADMIN_EXT_CONTENT_DEFAULTS.followup_subtitle,
+          packages: adminExtCollectPackages(),
+          notice: {
+            enabled: !!document.getElementById('saNoticeEnabled').checked,
+            text: String(document.getElementById('saNoticeInput').value || '').trim()
+          },
+          updated_at: new Date().toISOString(),
+          updated_by: currentUser.username
+        };
+        if (btn) btn.disabled = true;
+        if (status) status.innerText = 'جاري الحفظ...';
+        try {
+          await saveCrmSettingRow(ADMIN_EXT_CONTENT_KEY, payload);
+          adminExtContent = adminExtNormalizeContent(payload);
+          adminExtApplyContent();
+          adminExtRenderContentForm();
+          await logActivity('إعدادات النظام', currentUser.username, '-', 'تعديل محتوى الصفحة (نصوص/باقات/تنبيه) من لوحة التحكم');
+          if (status) status.innerText = '✅ اتحفظ واتطبق على كل اليوزرز.';
+        } catch (e) {
+          if (status) status.innerText = '❌ فشل الحفظ: ' + errText(e);
+          alert('تعذر حفظ المحتوى: ' + errText(e) + '\n\nلو الخطأ صلاحيات (permission denied) يبقى صلاحيات جدول crm_settings محتاجة تتفعّل.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      /* ---------------- الإعدادات العامة ---------------- */
+      function adminExtRenderSettings() {
+        const startInput = document.getElementById('saVipStartDate');
+        if (startInput) startInput.value = (vipCounterState && vipCounterState.start_date) ? vipCounterState.start_date : '';
+        const sumEl = document.getElementById('saVipCounterSummary');
+        if (sumEl && typeof vipCounterSummary === 'function') {
+          const sum = vipCounterSummary();
+          const parts = [`عداد الشهر الحالي: ${vipFormatMoney(sum.total)} من ${sum.count.toLocaleString('ar-EG')} دفعة`];
+          if (vipCounterState && vipCounterState.reset_at) parts.push(`آخر تصفير: ${String(vipCounterState.reset_at).replace('T', ' ').slice(0, 16)}`);
+          if (sum.excludedCount) parts.push(`مستبعد: ${vipFormatMoney(sum.excludedTotal)} (${sum.excludedCount.toLocaleString('ar-EG')} دفعة)`);
+          sumEl.innerText = parts.join(' — ');
+        }
+        const womenEl = document.getElementById('saSectionWomenEnabled');
+        if (womenEl) womenEl.checked = !adminExtSectionHidden('women');
+        const vipEl = document.getElementById('saSectionVipEnabled');
+        if (vipEl) vipEl.checked = !adminExtSectionHidden('vip');
+        const en = document.getElementById('saFollowupEnabled');
+        if (en) en.checked = !!followupPopupSettings.enabled;
+        const mode = document.getElementById('saFollowupMode');
+        if (mode) mode.value = followupPopupSettings.mode || 'daily';
+        const val = document.getElementById('saFollowupValue');
+        if (val) val.value = followupPopupSettings.value || 1;
+      }
+
+      async function adminExtSaveVipStart() {
+        const raw = String(document.getElementById('saVipStartDate').value || '').trim();
+        if (raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return alert('اكتب تاريخ صحيح (سنة-شهر-يوم).');
+        const next = {
+          start_date: raw,
+          reset_at: vipCounterState.reset_at,
+          reset_by: vipCounterState.reset_by,
+          show_excluded: vipCounterState.show_excluded !== false,
+          updated_by: currentUser.username,
+          updated_at: new Date().toISOString()
+        };
+        if (!confirm(raw
+          ? `بداية التسجيل هتبقى ${raw}.\nأي دفعة قبل ${raw} مش هتتحسب في العداد، ومفيش أي دفعة هتتمسح.\n\nتكمل؟`
+          : 'هيتم إلغاء تاريخ بداية التسجيل والعداد هيرجع يحسب كل الدفعات اللي بعد آخر تصفير.\n\nتكمل؟')) return;
+        try {
+          await saveCrmSettingRow(VIP_COUNTER_STATE_KEY, next);
+          vipCounterState = normalizeVipCounterState(next);
+          vipCounterStateLoaded = true;
+          vipCounterStateError = '';
+          updateVipMonthCounter();
+          adminExtRenderSettings();
+          await logActivity('VIP عداد', currentUser.username, '-', `تاريخ بداية التسجيل: ${raw || 'ملغي'} (لوحة التحكم)`);
+          alert('✅ اتحفظ تاريخ بداية التسجيل.');
+        } catch (e) {
+          alert('تعذر حفظ التاريخ: ' + errText(e));
+        }
+      }
+
+      async function adminExtSaveSections() {
+        const payload = {
+          sections: {
+            women: !!document.getElementById('saSectionWomenEnabled').checked,
+            vip: !!document.getElementById('saSectionVipEnabled').checked
+          },
+          updated_at: new Date().toISOString(),
+          updated_by: currentUser.username
+        };
+        const btn = document.getElementById('saBtnSaveSections');
+        if (btn) btn.disabled = true;
+        try {
+          await saveCrmSettingRow(ADMIN_EXT_GENERAL_KEY, payload);
+          adminExtGeneral = adminExtNormalizeGeneral(payload);
+          adminExtApplyContent();
+          await logActivity('إعدادات النظام', currentUser.username, '-',
+            `الأقسام: السيدات ${payload.sections.women ? 'ظاهر' : 'مخفي'} — VIP ${payload.sections.vip ? 'ظاهر' : 'مخفي'}`);
+          alert('✅ اتحفظت إعدادات الأقسام.');
+        } catch (e) {
+          alert('تعذر حفظ إعدادات الأقسام: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function adminExtSaveFollowupSettings() {
+        const modeEl = document.getElementById('saFollowupMode');
+        const valEl = document.getElementById('saFollowupValue');
+        const mode = ['every_load', 'daily', 'hours', 'days'].indexOf(modeEl.value) !== -1 ? modeEl.value : 'daily';
+        let value = parseInt(valEl.value, 10);
+        if (!Number.isFinite(value) || value < 1) value = 1;
+        if (value > 10000) value = 10000;
+        if (mode === 'daily' || mode === 'every_load') value = 1;
+        const payload = {
+          enabled: !!document.getElementById('saFollowupEnabled').checked,
+          mode: mode,
+          value: value,
+          updated_at: new Date().toISOString(),
+          updated_by: currentUser.username
+        };
+        const btn = document.getElementById('saBtnSaveFollowup');
+        if (btn) btn.disabled = true;
+        try {
+          await saveCrmSettingRow(FOLLOWUP_POPUP_SETTING_KEY, payload);
+          followupPopupSettings = normalizeFollowupPopupSettings(payload);
+          followupPopupSettingsLoaded = true;
+          followupPopupSettingsError = '';
+          if (!followupPopupSettings.enabled) closeMonthlyFollowUpPopup();
+          renderFollowupPopupSettingsForm();
+          updateFollowupPopupStatusLine('تم الحفظ ✓');
+          await logActivity('إعدادات النظام', currentUser.username, '-',
+            `نافذة المتابعة الشهرية: ${payload.enabled ? 'مفعلة' : 'مقفولة'} — ${followupPopupModeLabel(followupPopupSettings)} (لوحة التحكم)`);
+          alert('✅ اتحفظت إعدادات نافذة التذكير.');
+        } catch (e) {
+          alert('تعذر حفظ إعدادات النافذة: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      async function adminExtBackup() {
+        const statusEl = document.getElementById('saBackupStatus');
+        const btn = document.getElementById('saBtnBackup2');
+        const btnTop = document.getElementById('saBtnBackup');
+        if (btn) btn.disabled = true;
+        if (btnTop) btnTop.disabled = true;
+        if (statusEl) statusEl.innerText = 'جاري تجهيز النسخة...';
+        try {
+          const tables = ['clients', 'vip_clients', 'vip_client_payments', 'activity_logs', 'crm_users', 'crm_settings', VIP_MONTH_TABLE];
+          const dump = { exported_at: new Date().toISOString(), exported_by: currentUser ? currentUser.username : '-', tables: {} };
+          for (const t of tables) {
+            const { data, error } = await supabase.from(t).select('*');
+            if (error) { dump.tables[t] = { error: error.message }; continue; }
+            dump.tables[t] = data || [];
+          }
+          const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          a.href = url;
+          a.download = `crm-backup-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const counts = Object.keys(dump.tables).map(k => {
+            const v = dump.tables[k];
+            return `${k}: ${Array.isArray(v) ? v.length : 'خطأ'}`;
+          }).join(' — ');
+          if (statusEl) statusEl.innerText = '✅ اتنزلت: ' + counts;
+          await logActivity('إعدادات النظام', currentUser.username, '-', 'تنزيل نسخة احتياطية JSON من لوحة التحكم');
+        } catch (e) {
+          if (statusEl) statusEl.innerText = '❌ ' + errText(e);
+          alert('تعذر تجهيز النسخة: ' + errText(e));
+        } finally {
+          if (btn) btn.disabled = false;
+          if (btnTop) btnTop.disabled = false;
+        }
+      }
+
+      /* ---------------- ربط الأحداث ---------------- */
+      function adminExtInitUi() {
+        const modal = document.getElementById('saModal');
+        if (!modal) return;
+
+        const openBtn = document.getElementById('saBtnOpenFromAdmin');
+        if (openBtn) openBtn.addEventListener('click', adminExtOpen);
+        document.getElementById('saBtnClose')?.addEventListener('click', adminExtClose);
+        document.getElementById('saBtnRefresh')?.addEventListener('click', async function () {
+          this.disabled = true;
+          await adminExtRefreshData();
+          this.disabled = false;
+        });
+        document.getElementById('saBtnBackup')?.addEventListener('click', adminExtBackup);
+        document.getElementById('saBtnBackup2')?.addEventListener('click', adminExtBackup);
+        document.getElementById('saNoticeClose')?.addEventListener('click', function () {
+          const b = document.getElementById('saNoticeBanner');
+          if (b) b.style.display = 'none';
+        });
+
+        document.querySelectorAll('#saModal .sa-tab').forEach(btn => {
+          btn.addEventListener('click', () => adminExtSetTab(btn.dataset.saTab));
+        });
+
+        // العملاء: فلاتر
+        const search = document.getElementById('saClientSearch');
+        let searchTimer = null;
+        if (search) search.addEventListener('input', function () {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            adminExtClientFilter.q = this.value;
+            adminExtClientFilter.page = 1;
+            adminExtRenderClients();
+          }, 180);
+        });
+        document.getElementById('saClientSectionFilter')?.addEventListener('change', function () {
+          adminExtClientFilter.section = this.value;
+          adminExtClientFilter.page = 1;
+          adminExtRenderClients();
+        });
+        document.getElementById('saClientStatusFilter')?.addEventListener('change', function () {
+          adminExtClientFilter.status = this.value;
+          adminExtClientFilter.page = 1;
+          adminExtRenderClients();
+        });
+        document.getElementById('saClientsPrev')?.addEventListener('click', () => {
+          if (adminExtClientFilter.page > 1) { adminExtClientFilter.page--; adminExtRenderClients(); }
+        });
+        document.getElementById('saClientsNext')?.addEventListener('click', () => {
+          const total = Math.ceil(adminExtGetFilteredClients().length / adminExtClientFilter.size);
+          if (adminExtClientFilter.page < Math.max(1, total)) { adminExtClientFilter.page++; adminExtRenderClients(); }
+        });
+        document.getElementById('saBtnAddClient')?.addEventListener('click', () => adminExtOpenClientDialog(null));
+
+        document.getElementById('saClientsBody')?.addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-sa-act]');
+          if (!btn) return;
+          const id = btn.dataset.saId;
+          const act = btn.dataset.saAct;
+          if (act === 'edit') adminExtOpenClientDialog(id);
+          else if (act === 'pay') adminExtQuickPayment(id);
+          else if (act === 'del') adminExtDeleteClient(id);
+        });
+        document.getElementById('saClientsBody')?.addEventListener('change', function (e) {
+          const sel = e.target.closest('select[data-sa-status-id]');
+          if (!sel) return;
+          adminExtUpdateClientStatus(sel.dataset.saStatusId, sel.value);
+        });
+
+        // نافذة العميل
+        document.getElementById('saClientDialogClose')?.addEventListener('click', adminExtCloseClientDialog);
+        document.getElementById('saClientDialogCancel')?.addEventListener('click', adminExtCloseClientDialog);
+        document.getElementById('saClientDialogSave')?.addEventListener('click', adminExtSaveClient);
+        document.getElementById('saClientDialogDelete')?.addEventListener('click', () => {
+          if (adminExtEditingClientId) adminExtDeleteClient(adminExtEditingClientId);
+        });
+
+        // الدفعات والتواصل
+        document.getElementById('saBtnSaveStandardPayment')?.addEventListener('click', adminExtSaveStandardPayment);
+        document.getElementById('saBtnSaveVipPayment')?.addEventListener('click', adminExtSaveVipPayment);
+        document.getElementById('saBtnSaveContact')?.addEventListener('click', adminExtSaveContact);
+        document.getElementById('saBtnReloadPayments')?.addEventListener('click', async function () {
+          this.disabled = true;
+          await fetchActivityLogs();
+          if (canAccessVip()) await fetchVipPaymentsFromCloud();
+          adminExtRenderPayments();
+          adminExtFillClientDatalist();
+          this.disabled = false;
+        });
+
+        // اليوزرات
+        document.getElementById('saBtnAddUser')?.addEventListener('click', adminExtAddUser);
+        document.getElementById('saBtnReloadUsers')?.addEventListener('click', async function () {
+          this.disabled = true;
+          await fetchCrmUsersFromCloud();
+          adminExtRenderUsers();
+          this.disabled = false;
+        });
+        document.getElementById('saUsersBody')?.addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-sa-user-act]');
+          if (!btn) return;
+          const id = btn.dataset.saUserId;
+          const act = btn.dataset.saUserAct;
+          if (act === 'edit') adminExtOpenUserDialog(id);
+          else adminExtUserAction(id, act);
+        });
+        document.getElementById('saUserDialogClose')?.addEventListener('click', adminExtCloseUserDialog);
+        document.getElementById('saUserDialogCancel')?.addEventListener('click', adminExtCloseUserDialog);
+        document.getElementById('saUserDialogSave')?.addEventListener('click', adminExtSaveUser);
+        document.getElementById('saUserDialogPassword')?.addEventListener('click', () => {
+          if (adminExtEditingUserId) adminExtUserAction(adminExtEditingUserId, 'password');
+        });
+
+        // المحتوى
+        document.getElementById('saBtnAddPackage')?.addEventListener('click', () => {
+          adminExtContent = adminExtContent || adminExtNormalizeContent(null);
+          adminExtContent.packages = adminExtCollectPackages();
+          adminExtContent.packages.push({ name: '', price: 0 });
+          adminExtRenderPackages();
+        });
+        document.getElementById('saPackagesList')?.addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-sa-pkg-del]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.saPkgDel);
+          const list = adminExtCollectPackages();
+          list.splice(idx, 1);
+          adminExtContent = adminExtContent || adminExtNormalizeContent(null);
+          adminExtContent.packages = list;
+          adminExtRenderPackages();
+        });
+        document.getElementById('saBtnSaveContent')?.addEventListener('click', adminExtSaveContent);
+
+        // الإعدادات
+        document.getElementById('saBtnSaveVipStart')?.addEventListener('click', adminExtSaveVipStart);
+        document.getElementById('saBtnResetVipCounter')?.addEventListener('click', async () => { await resetVipCounterNow(); adminExtRenderSettings(); });
+        document.getElementById('saBtnUndoVipReset')?.addEventListener('click', async () => { await undoVipCounterReset(); adminExtRenderSettings(); });
+        document.getElementById('saBtnCloseVipMonth')?.addEventListener('click', async () => { await closeVipCurrentMonth(); adminExtRenderSettings(); });
+        document.getElementById('saBtnSaveSections')?.addEventListener('click', adminExtSaveSections);
+        document.getElementById('saBtnSaveFollowup')?.addEventListener('click', adminExtSaveFollowupSettings);
+      }
+
+      adminExtInitUi();
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', startApp);
