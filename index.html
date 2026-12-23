@@ -587,20 +587,23 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full lg:w-auto">
             <div class="bg-white/90 border border-amber-100 rounded-xl px-5 py-3 text-center min-w-[130px]">
               <div id="vipTotalClients" class="text-2xl font-extrabold text-amber-900">0</div>
-              <div class="text-[11px] text-gray-500 font-bold">إجمالي VIP</div>
+              <div class="text-[11px] text-gray-500 font-bold">كل عملاء VIP</div>
             </div>
             <div class="bg-white/90 border border-amber-100 rounded-xl px-5 py-3 text-center min-w-[130px]">
               <div id="vipWhatsAppDone" class="text-2xl font-extrabold text-emerald-600">0</div>
-              <div class="text-[11px] text-gray-500 font-bold">تم واتساب</div>
+              <div class="text-[11px] text-gray-500 font-bold">عملاء تم التواصل معاهم</div>
             </div>
             <div class="bg-white/90 border border-amber-100 rounded-xl px-5 py-3 text-center min-w-[130px] col-span-2 sm:col-span-1">
               <div id="vipTotalRevenue" class="text-2xl font-extrabold text-blue-700">0</div>
-              <div class="text-[11px] text-gray-500 font-bold">إجمالي المبالغ</div>
+              <div class="text-[11px] text-gray-500 font-bold">إجمالي مبالغ العداد</div>
             </div>
           </div>
         </div>
+        <p class="text-[11px] text-amber-900/80 font-semibold mt-3">
+          «كل عملاء VIP» و«عملاء تم التواصل معاهم» أعداد عملاء (مش مبالغ) ومش بيتأثروا بالتصفير.
+          «إجمالي مبالغ العداد» = نفس عداد المبالغ تحت: بيصفر مع التصفير وبيجمع أي دفعة بعده.
+        </p>
       </div>
-
 
       <!-- ===== عداد مبالغ VIP (تصفير يدوي + تاريخ بداية تسجيل — متزامن لكل اليوزرز) ===== -->
       <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
@@ -672,6 +675,21 @@
             <span id="vipFilteredCount" class="text-xl font-extrabold text-amber-900">0</span>
             <span class="text-xs font-bold text-amber-800">نتيجة</span>
           </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-gray-500">
+          <span>الترتيب: آخر نشاط (آخر تواصل أو آخر دفعة) — الأحدث فوق</span>
+          <span class="text-gray-300">|</span>
+          <label class="flex items-center gap-1.5">
+            <span>عرض</span>
+            <select id="vipRowLimitSelect" class="bg-white border border-gray-200 rounded-lg px-2 py-1 text-[11px] font-bold outline-none focus:border-amber-500 cursor-pointer">
+              <option value="20" selected>20 صف</option>
+              <option value="50">50 صف</option>
+              <option value="100">100 صف</option>
+              <option value="0">الكل</option>
+            </select>
+          </label>
+          <span id="vipVisibleInfo" class="text-gray-600"></span>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1317,6 +1335,7 @@
       let clients = [];
       let vipClients = [];
       let vipPayments = [];
+      let vipRowLimit = 20;
       let activeVipPaymentClientId = null;
       let activityLogs = [];
       let selectedIds = new Set();
@@ -3030,14 +3049,47 @@
         const doneEl = document.getElementById('vipWhatsAppDone');
         const revenueEl = document.getElementById('vipTotalRevenue');
         const doneCount = vipClients.filter(c => getVipContactCount(c) > 0 || (String(c.whatsapp_status || '').includes('تم') && !String(c.whatsapp_status || '').includes('لم'))).length;
-        const revenue = vipClients.reduce((sum, c) => sum + getVipClientTotalPaid(c), 0);
+        const revenue = vipCounterSummary().total;
         if (totalEl) totalEl.innerText = vipClients.length.toLocaleString('ar-EG');
         if (doneEl) doneEl.innerText = doneCount.toLocaleString('ar-EG');
-        if (revenueEl) revenueEl.innerText = `${revenue.toLocaleString('ar-EG')} ج.م`;
+        if (revenueEl) revenueEl.innerText = vipFormatMoney(revenue);
         updateVipMonthCounter();
       }
 
+      function buildVipActivityMap() {
+        const map = new Map();
+        vipPayments.forEach(p => {
+          const k = String(p.vip_client_id);
+          const t = p.created_at ? new Date(p.created_at).getTime() : 0;
+          if (Number.isFinite(t) && t > (map.get(k) || 0)) map.set(k, t);
+        });
+        return map;
+      }
+
+      // آخر نشاط للعميل = آخر تواصل واتساب، أو آخر دفعة اتسجلت، أو تاريخ إضافته (لو لسه مفيش نشاط)
+      function vipClientLastActivityTs(client, activityMap) {
+        let ts = 0;
+        const push = (v) => {
+          if (!v) return;
+          const t = new Date(v).getTime();
+          if (Number.isFinite(t) && t > ts) ts = t;
+        };
+        push(client.last_whatsapp_contact_at);
+        const paid = activityMap ? (activityMap.get(String(client.id)) || 0) : 0;
+        if (paid > ts) ts = paid;
+        if (client.date) push(String(client.date).slice(0, 10) + 'T00:00:00');
+        if (!ts && client.updated_at) push(client.updated_at);
+        return ts;
+      }
+
+      function getVisibleVipClients(list) {
+        const data = list || getFilteredVipClients();
+        if (vipRowLimit > 0) return data.slice(0, vipRowLimit);
+        return data;
+      }
+
       function getFilteredVipClients() {
+        const activityMap = buildVipActivityMap();
         const search = String(document.getElementById('vipSearchInput')?.value || '').trim().toLowerCase();
         const whatsapp = String(document.getElementById('vipWhatsAppFilter')?.value || '').trim();
         const support = String(document.getElementById('vipSupportFilter')?.value || '').trim();
@@ -3047,15 +3099,16 @@
           if (support && String(c.support_status || '') !== support) return false;
           return true;
         }).sort((a, b) => {
-          const ta = a.last_whatsapp_contact_at ? new Date(a.last_whatsapp_contact_at).getTime() : 0;
-          const tb = b.last_whatsapp_contact_at ? new Date(b.last_whatsapp_contact_at).getTime() : 0;
-          return ta !== tb ? tb - ta : (Number(a.id) || 0) - (Number(b.id) || 0);
+          const ta = vipClientLastActivityTs(a, activityMap);
+          const tb = vipClientLastActivityTs(b, activityMap);
+          if (ta !== tb) return tb - ta;
+          return (Number(b.id) || 0) - (Number(a.id) || 0);
         });
       }
 
       function updateVipSelectionUI(filteredData = null) {
         const isAdmin = !!(currentUser && currentUser.role === 'admin');
-        const data = filteredData || getFilteredVipClients();
+        const data = filteredData || getVisibleVipClients();
         const validIds = new Set(vipClients.map(c => String(c.id)));
         selectedVipIds.forEach(id => { if (!validIds.has(String(id))) selectedVipIds.delete(String(id)); });
 
@@ -3091,12 +3144,15 @@
         if (!tbody) return;
 
         const data = getFilteredVipClients();
+        const visible = getVisibleVipClients(data);
         const isAdmin = !!(currentUser && currentUser.role === 'admin');
         tbody.innerHTML = '';
         if (countEl) countEl.innerText = data.length.toLocaleString('ar-EG');
+        const infoEl = document.getElementById('vipVisibleInfo');
+        if (infoEl) infoEl.innerText = data.length ? `بيظهر ${visible.length.toLocaleString('ar-EG')} من ${data.length.toLocaleString('ar-EG')} — الأحدث نشاطًا فوق` : '';
         if (emptyState) emptyState.style.display = data.length === 0 ? 'block' : 'none';
 
-        data.forEach((c, index) => {
+        visible.forEach((c, index) => {
           const tr = document.createElement('tr');
           const rowId = String(c.id);
           tr.className = `${selectedVipIds.has(rowId) ? 'bg-red-50/60' : 'hover:bg-amber-50/40'} transition`;
@@ -3158,10 +3214,10 @@
         tbody.querySelectorAll('.vip-add-payment-btn').forEach(el => el.addEventListener('click', () => openVipPaymentModal(el.dataset.id)));
         tbody.querySelectorAll('.vip-view-payments-btn').forEach(el => el.addEventListener('click', () => openVipPaymentHistory(el.dataset.id)));
         tbody.querySelectorAll('.vip-delete-btn').forEach(el => el.addEventListener('click', () => deleteVipClient(el.dataset.id, el.dataset.name)));
-        updateVipSelectionUI(data);
+        updateVipSelectionUI(visible);
       }
 
-      function selectAllFilteredVip() { if (currentUser && currentUser.role === 'admin') { getFilteredVipClients().forEach(c => selectedVipIds.add(String(c.id))); renderVipTable(); } }
+      function selectAllFilteredVip() { if (currentUser && currentUser.role === 'admin') { getVisibleVipClients().forEach(c => selectedVipIds.add(String(c.id))); renderVipTable(); } }
       function clearVipSelection() { selectedVipIds.clear(); renderVipTable(); }
 
       async function deleteVipIds(ids, activityLabel) {
@@ -4715,11 +4771,16 @@
         document.getElementById('vipPaymentMonth')?.addEventListener('change', updateVipPaymentMonthHint);
         document.getElementById('vipSelectAllCheckbox')?.addEventListener('change', function() {
           if (!currentUser || currentUser.role !== 'admin') return;
-          const filteredIds = getFilteredVipClients().map(c => String(c.id));
+          const filteredIds = getVisibleVipClients().map(c => String(c.id));
           if (this.checked) filteredIds.forEach(id => selectedVipIds.add(id)); else filteredIds.forEach(id => selectedVipIds.delete(id));
           renderVipTable();
         });
         document.getElementById('btnVipSelectFiltered')?.addEventListener('click', selectAllFilteredVip);
+        document.getElementById('vipRowLimitSelect')?.addEventListener('change', function() {
+          vipRowLimit = parseInt(this.value, 10);
+          if (!Number.isFinite(vipRowLimit) || vipRowLimit < 0) vipRowLimit = 20;
+          renderVipTable();
+        });
         document.getElementById('btnVipApplySupport')?.addEventListener('click', updateSelectedVipSupportStatus);
         document.getElementById('btnVipDeleteSelected')?.addEventListener('click', deleteSelectedVipClients);
         document.getElementById('btnVipClearSelection')?.addEventListener('click', clearVipSelection);
